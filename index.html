@@ -4,1080 +4,1561 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Array vs Collection — Visual Simulation</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --arr: #00e5ff;
-    --col: #ff6b35;
-    --bg: #0a0d14;
-    --surface: #111520;
-    --card: #161b2e;
-    --border: #1e2740;
-    --text: #e8eaf0;
-    --muted: #6b7394;
-    --green: #00ff9d;
-    --red: #ff4d6d;
-    --yellow: #ffd166;
-  }
+:root {
+  --bg: #07080f;
+  --surface: #0e1018;
+  --card: #131520;
+  --border: #1c2035;
+  --arr: #38bdf8;
+  --arr-dim: rgba(56,189,248,0.12);
+  --arr-glow: rgba(56,189,248,0.35);
+  --col: #fb923c;
+  --col-dim: rgba(251,146,60,0.12);
+  --col-glow: rgba(251,146,60,0.35);
+  --green: #4ade80;
+  --red: #f87171;
+  --yellow: #facc15;
+  --purple: #c084fc;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Outfit', sans-serif;
+}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+* { margin:0; padding:0; box-sizing:border-box; }
 
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Syne', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
 
-  /* BG grid */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image:
-      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    pointer-events: none; z-index: 0;
-  }
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(56,189,248,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 80%, rgba(251,146,60,0.04) 0%, transparent 60%);
+}
 
-  .wrap { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+.page { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
 
-  /* HEADER */
-  header { text-align: center; margin-bottom: 60px; }
-  header .badge {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 3px;
-    color: var(--arr);
-    border: 1px solid var(--arr);
-    padding: 4px 14px;
-    border-radius: 2px;
-    margin-bottom: 20px;
-    animation: pulse 2s infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+/* ─────────── HERO ─────────── */
+.hero { text-align: center; padding: 48px 0 40px; }
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 4px;
+  color: var(--arr); text-transform: uppercase; margin-bottom: 18px;
+  opacity: 0; animation: fadeUp .6s .1s forwards;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800;
+  line-height: 1.05; letter-spacing: -1px; margin-bottom: 14px;
+  opacity: 0; animation: fadeUp .6s .2s forwards;
+}
+.hero h1 em { font-style: normal; color: var(--arr); }
+.hero h1 span { color: var(--col); }
+.hero-sub {
+  font-size: 1rem; color: var(--muted); max-width: 440px;
+  margin: 0 auto 32px; line-height: 1.6;
+  opacity: 0; animation: fadeUp .6s .3s forwards;
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
 
-  header h1 {
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 12px;
-  }
-  header h1 span.arr { color: var(--arr); }
-  header h1 span.col { color: var(--col); }
-  header h1 span.vs {
-    display: inline-block;
-    color: var(--muted);
-    font-size: 0.5em;
-    vertical-align: middle;
-    margin: 0 12px;
-  }
-  header p { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto; }
+/* ─────────── NAV PILLS ─────────── */
+.nav {
+  display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+  margin-bottom: 40px; opacity: 0; animation: fadeUp .6s .4s forwards;
+}
+.pill {
+  padding: 8px 18px; border-radius: 100px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--muted); font-family: var(--mono);
+  font-size: 11px; cursor: pointer; transition: all .25s; white-space: nowrap;
+}
+.pill:hover { color: var(--text); border-color: var(--muted); }
+.pill.on { background: var(--arr-dim); border-color: var(--arr); color: var(--arr); }
 
-  /* NAV TABS */
-  .tabs {
-    display: flex; gap: 8px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 40px;
-  }
-  .tab {
-    padding: 10px 22px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    cursor: pointer;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    transition: all .2s;
-  }
-  .tab:hover { border-color: var(--muted); color: var(--text); }
-  .tab.active { border-color: var(--arr); color: var(--arr); background: rgba(0,229,255,0.07); }
+/* ─────────── SECTIONS ─────────── */
+.sec { display: none; }
+.sec.on { display: block; animation: fadeUp .4s both; }
 
-  /* SECTION */
-  .section { display: none; animation: fadeIn .3s ease; }
-  .section.active { display: block; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+/* ─────────── CARD ─────────── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px;
+  position: relative; overflow: hidden;
+}
+.card-title {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 22px;
+  display: flex; align-items: center; gap: 8px;
+}
+.arr-title { color: var(--arr); }
+.col-title { color: var(--col); }
+.stripe { position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.arr-stripe { background: linear-gradient(90deg, var(--arr), transparent); }
+.col-stripe { background: linear-gradient(90deg, var(--col), transparent); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:640px) { .two-col { grid-template-columns: 1fr; } }
 
-  /* SPLIT PANEL */
-  .split {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-  @media(max-width: 680px) { .split { grid-template-columns: 1fr; } }
+/* ─────────── MEMORY VISUAL ─────────── */
+.mem-label {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+}
+.mem-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; align-items: flex-end; }
 
-  .panel {
-    background: var(--card);
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    padding: 24px;
-    position: relative;
-    overflow: hidden;
-  }
-  .panel::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0;
-    height: 3px;
-  }
-  .panel.arr-panel::before { background: var(--arr); }
-  .panel.col-panel::before { background: var(--col); }
+/* RAM Grid — full memory map */
+.ram-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.ram-cell {
+  height: 36px; border-radius: 5px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.02);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 9px;
+  color: var(--muted); transition: all .5s;
+  position: relative;
+}
+.ram-cell .rc-val { font-size: 11px; font-weight: 700; line-height: 1; }
+.ram-cell .rc-addr { font-size: 7px; opacity: .5; margin-top: 2px; }
+.ram-cell.used-arr {
+  background: var(--arr-dim); border-color: rgba(56,189,248,.4); color: var(--arr);
+  box-shadow: 0 0 10px rgba(56,189,248,.15);
+}
+.ram-cell.used-col {
+  background: var(--col-dim); border-color: rgba(251,146,60,.4); color: var(--col);
+  box-shadow: 0 0 10px rgba(251,146,60,.15);
+}
+.ram-cell.used-meta {
+  background: rgba(192,132,252,.1); border-color: rgba(192,132,252,.4); color: var(--purple);
+}
+.ram-cell.empty-used {
+  background: rgba(100,116,139,.08); border-color: rgba(100,116,139,.2); color: var(--muted);
+}
+.ram-cell.highlight-pulse {
+  animation: ramPulse .8s ease;
+}
+@keyframes ramPulse {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.15); box-shadow: 0 0 20px var(--arr-glow); }
+  100% { transform: scale(1); }
+}
+@keyframes ramPulseCol {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.15); box-shadow: 0 0 20px var(--col-glow); }
+  100% { transform: scale(1); }
+}
+.ram-cell.highlight-pulse-col { animation: ramPulseCol .8s ease; }
 
-  .panel-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-  }
-  .arr-panel .panel-title { color: var(--arr); }
-  .col-panel .panel-title { color: var(--col); }
+/* Pointer row */
+.ptr-row {
+  display: flex; gap: 3px; margin-bottom: 14px;
+}
+.ptr-cell {
+  flex: 1; text-align: center; font-family: var(--mono); font-size: 7px;
+  color: var(--muted); padding: 3px 2px;
+  border-top: 1px solid transparent;
+  transition: all .4s;
+}
+.ptr-cell.arr-ptr { color: var(--arr); border-top-color: var(--arr); }
+.ptr-cell.col-ptr { color: var(--col); border-top-color: var(--col); }
+.ptr-cell.meta-ptr { color: var(--purple); border-top-color: var(--purple); }
 
-  /* =====================
-     SECTION 1: WHAT IS IT
-     ===================== */
-  .memory-strip {
-    display: flex;
-    gap: 4px;
-    margin: 16px 0;
-    flex-wrap: wrap;
-  }
-  .mem-cell {
-    width: 52px; height: 52px;
-    border-radius: 6px;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    border: 1px solid;
-    transition: all .3s;
-    cursor: default;
-    position: relative;
-  }
-  .mem-cell:hover { transform: translateY(-4px); }
-  .mem-cell .val { font-size: 16px; font-weight: 700; }
-  .mem-cell .idx { font-size: 9px; opacity: .6; margin-top: 2px; }
+/* Pointer arrow for collection */
+.col-ptr-visual {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 0 14px; padding: 10px 14px;
+  background: rgba(192,132,252,.06);
+  border: 1px dashed rgba(192,132,252,.3); border-radius: 8px;
+  font-family: var(--mono); font-size: 10px;
+}
+.ptr-box {
+  padding: 5px 10px; border-radius: 6px; font-size: 10px; font-weight: 700;
+  font-family: var(--mono);
+}
+.ptr-box-meta { background: rgba(192,132,252,.15); color: var(--purple); border: 1px solid rgba(192,132,252,.3); }
+.ptr-box-arr  { background: var(--arr-dim); color: var(--arr); border: 1px solid rgba(56,189,248,.3); }
+.ptr-arrow-svg { color: var(--muted); font-size: 14px; flex-shrink: 0; }
 
-  .arr-cell { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.3); color: var(--arr); }
-  .col-cell { background: rgba(255,107,53,0.08); border-color: rgba(255,107,53,0.3); color: var(--col); }
+/* Byte size badge */
+.byte-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 4px; font-family: var(--mono); font-size: 9px;
+  margin-right: 4px; margin-bottom: 4px;
+}
+.byte-arr { background: var(--arr-dim); color: var(--arr); border: 1px solid rgba(56,189,248,.2); }
+.byte-col { background: var(--col-dim); color: var(--col); border: 1px solid rgba(251,146,60,.2); }
+.byte-meta { background: rgba(192,132,252,.1); color: var(--purple); border: 1px solid rgba(192,132,252,.2); }
 
-  .mem-addr {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    color: var(--muted);
-    text-align: center;
-    margin-top: 4px;
-  }
+.box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 60px; height: 60px; border-radius: 10px;
+  border: 1.5px solid; font-family: var(--mono);
+  transition: all .4s; position: relative; cursor: default;
+}
+.box:hover { transform: translateY(-4px) scale(1.05); }
+.box .bval { font-size: 17px; font-weight: 700; }
+.box .bidx { font-size: 9px; margin-top: 2px; opacity: .55; }
+.box.arr-box { background: var(--arr-dim); border-color: rgba(56,189,248,.35); color: var(--arr); }
+.box.col-box { background: var(--col-dim); border-color: rgba(251,146,60,.35); color: var(--col); }
+.box.highlight { box-shadow: 0 0 20px var(--arr-glow); border-color: var(--arr) !important; background: rgba(56,189,248,.22) !important; }
+.box.col-highlight { box-shadow: 0 0 20px var(--col-glow); border-color: var(--col) !important; background: rgba(251,146,60,.22) !important; }
+.box.green-hl { box-shadow: 0 0 20px rgba(74,222,128,.4); border-color: var(--green) !important; background: rgba(74,222,128,.12) !important; color: var(--green) !important; }
+.box.red-hl   { box-shadow: 0 0 20px rgba(248,113,113,.4); border-color: var(--red)   !important; background: rgba(248,113,113,.12) !important; color: var(--red)   !important; }
 
-  .addr-row { display: flex; gap: 4px; flex-wrap: wrap; }
-  .addr-box { 
-    width: 52px; text-align: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px; color: var(--muted);
-  }
+.addr-row { display: flex; gap: 4px; flex-wrap: wrap; }
+.addr { width: 60px; text-align: center; font-family: var(--mono); font-size: 8px; color: var(--muted); }
 
-  .desc-text {
-    font-size: 13px;
-    color: var(--muted);
-    line-height: 1.7;
-    margin-top: 12px;
-  }
-  .desc-text strong { color: var(--text); }
+/* Collection linked list visual */
+.node-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.node {
+  background: var(--col-dim); border: 1.5px solid rgba(251,146,60,.35);
+  border-radius: 10px; padding: 8px 14px;
+  font-family: var(--mono); font-size: 12px; color: var(--col); font-weight: 700;
+  display: flex; flex-direction: column; align-items: center;
+  transition: all .4s;
+}
+.node:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--col-glow); }
+.node small { font-size: 8px; color: var(--muted); margin-top: 2px; font-weight: 400; }
+.chain-arrow { color: var(--muted); font-size: 20px; line-height: 1; }
 
-  .key-badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 3px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    margin: 2px;
-  }
-  .k-arr { background: rgba(0,229,255,0.15); color: var(--arr); }
-  .k-col { background: rgba(255,107,53,0.15); color: var(--col); }
+/* ─────────── CODE BLOCK ─────────── */
+.code {
+  background: rgba(0,0,0,.5); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px;
+  font-family: var(--mono); font-size: 12px; line-height: 1.8;
+  white-space: pre-wrap; overflow-x: auto; position: relative;
+}
+.code .c-kw  { color: #c084fc; }
+.code .c-fn  { color: #38bdf8; }
+.code .c-str { color: #4ade80; }
+.code .c-num { color: #fb923c; }
+.code .c-cm  { color: #475569; }
+.code .c-var { color: #e2e8f0; }
 
-  /* Collection linked nodes */
-  .nodes-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    margin: 16px 0;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .node {
-    display: flex; align-items: center; gap: 4px;
-  }
-  .node-box {
-    background: rgba(255,107,53,0.1);
-    border: 1px solid rgba(255,107,53,0.35);
-    border-radius: 8px;
-    padding: 8px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--col);
-    font-weight: 700;
-  }
-  .node-key { font-size: 9px; color: var(--muted); display: block; text-align: center; }
-  .arrow-sym { color: var(--muted); font-size: 18px; }
+/* ─────────── STEP SIMULATION ─────────── */
+.sim-wrap {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 0; overflow: hidden; margin-top: 16px;
+}
+.sim-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: rgba(0,0,0,.3);
+}
+.sim-title { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+.sim-controls { display: flex; gap: 8px; }
+.btn {
+  padding: 7px 16px; border-radius: 8px; border: 1px solid;
+  font-family: var(--mono); font-size: 11px; cursor: pointer;
+  transition: all .2s; font-weight: 700; letter-spacing: .5px;
+}
+.btn-arr { background: var(--arr-dim); border-color: var(--arr); color: var(--arr); }
+.btn-arr:hover { background: rgba(56,189,248,.25); box-shadow: 0 0 16px var(--arr-glow); }
+.btn-col { background: var(--col-dim); border-color: var(--col); color: var(--col); }
+.btn-col:hover { background: rgba(251,146,60,.25); box-shadow: 0 0 16px var(--col-glow); }
+.btn-neutral { background: rgba(100,116,139,.1); border-color: var(--border); color: var(--muted); }
+.btn-neutral:hover { border-color: var(--muted); color: var(--text); }
+.btn-green { background: rgba(74,222,128,.1); border-color: var(--green); color: var(--green); }
+.btn-green:hover { background: rgba(74,222,128,.2); box-shadow: 0 0 16px rgba(74,222,128,.3); }
 
-  /* =====================
-     SECTION 2: OPERATIONS
-     ===================== */
-  .op-demo { margin-bottom: 24px; }
-  .op-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--yellow);
-    letter-spacing: 1px;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-  }
-  .op-code {
-    background: rgba(0,0,0,0.4);
-    border-radius: 6px;
-    padding: 10px 14px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--green);
-    margin-bottom: 10px;
-    border-left: 2px solid var(--green);
-    white-space: pre-wrap;
-  }
-  .visual-result {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-    min-height: 52px;
-    align-items: center;
-  }
+.sim-body { padding: 20px; }
+.sim-stage {
+  min-height: 130px; display: flex; align-items: center;
+  flex-wrap: wrap; gap: 8px; padding: 16px;
+  background: rgba(0,0,0,.25); border-radius: 10px;
+  border: 1px solid var(--border); margin-bottom: 14px; position: relative;
+}
+.sim-stage-label {
+  position: absolute; top: -9px; left: 12px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 2px;
+  background: var(--surface); padding: 0 6px;
+  color: var(--muted); text-transform: uppercase;
+}
+.step-log {
+  font-family: var(--mono); font-size: 11px; color: var(--yellow);
+  padding: 8px 14px; background: rgba(250,204,21,.06);
+  border-radius: 8px; border-left: 2px solid var(--yellow);
+  min-height: 34px; line-height: 1.5;
+}
 
-  /* =====================
-     SECTION 3: METHODS
-     ===================== */
-  .method-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  @media(max-width:500px){ .method-grid{grid-template-columns:1fr} }
+/* ─────────── MEMORY ALLOCATION ANIMATION ─────────── */
+.alloc-container {
+  background: rgba(0,0,0,.3); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-bottom: 14px;
+}
+.alloc-title {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px;
+}
+.alloc-bar {
+  display: flex; height: 40px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); background: rgba(255,255,255,.02);
+  margin-bottom: 6px; position: relative;
+}
+.alloc-segment {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 9px; font-weight: 700;
+  transition: width 0.8s cubic-bezier(.4,0,.2,1), opacity .4s;
+  overflow: hidden; white-space: nowrap;
+  border-right: 1px solid rgba(255,255,255,.05);
+}
+.alloc-seg-arr { background: rgba(56,189,248,.25); color: var(--arr); }
+.alloc-seg-col-meta { background: rgba(192,132,252,.2); color: var(--purple); }
+.alloc-seg-col-data { background: rgba(251,146,60,.2); color: var(--col); }
+.alloc-seg-free { background: transparent; color: var(--muted); flex: 1; }
+.alloc-legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.alloc-leg-item { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.alloc-leg-dot { width: 10px; height: 10px; border-radius: 2px; }
 
-  .method-card {
-    border-radius: 8px;
-    padding: 12px;
-    cursor: pointer;
-    transition: all .2s;
-    border: 1px solid transparent;
-  }
-  .method-card:hover { transform: translateY(-2px); }
-  .arr-method { background: rgba(0,229,255,0.06); border-color: rgba(0,229,255,0.2); }
-  .col-method { background: rgba(255,107,53,0.06); border-color: rgba(255,107,53,0.2); }
-  .arr-method:hover { border-color: var(--arr); }
-  .col-method:hover { border-color: var(--col); }
+/* Contiguous vs Scattered */
+.mem-map-title {
+  font-family: var(--mono); font-size: 9px; color: var(--muted);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.mem-map-title span {
+  flex: 1; height: 1px; background: var(--border);
+}
 
-  .method-name {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 4px;
-  }
-  .arr-method .method-name { color: var(--arr); }
-  .col-method .method-name { color: var(--col); }
-  .method-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+/* ─────────── PIPELINE VISUAL ─────────── */
+.pipeline { display: flex; align-items: center; gap: 0; overflow-x: auto; padding-bottom: 8px; flex-wrap: nowrap; }
+.pipe-stage { display: flex; flex-direction: column; align-items: center; min-width: 110px; }
+.pipe-name { font-family: var(--mono); font-size: 9px; color: var(--col); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+.pipe-items { display: flex; flex-direction: column; gap: 4px; }
+.pipe-item {
+  background: var(--col-dim); border: 1px solid rgba(251,146,60,.3);
+  border-radius: 6px; padding: 4px 10px;
+  font-family: var(--mono); font-size: 12px; color: var(--col);
+  text-align: center; transition: all .5s;
+}
+.pipe-item.faded { opacity: .2; text-decoration: line-through; }
+.pipe-item.transformed { color: var(--green); border-color: rgba(74,222,128,.3); background: rgba(74,222,128,.08); }
+.pipe-arrow { font-size: 22px; color: var(--muted); padding: 0 4px; margin-top: -20px; flex-shrink: 0; }
 
-  /* =====================
-     SECTION 4: COMPARISON
-     ===================== */
-  .compare-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-  }
-  .compare-table th {
-    padding: 12px 16px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    border-bottom: 1px solid var(--border);
-  }
-  .compare-table th:nth-child(2) { color: var(--arr); }
-  .compare-table th:nth-child(3) { color: var(--col); }
-  .compare-table td {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--border);
-    color: var(--muted);
-    line-height: 1.5;
-  }
-  .compare-table td:first-child { color: var(--text); font-weight: 700; font-size: 12px; }
-  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
-  .yes { color: var(--green); }
-  .no { color: var(--red); }
-  .neu { color: var(--yellow); }
+/* ─────────── COMPARISON TABLE ─────────── */
+.cmp-table { width: 100%; border-collapse: collapse; }
+.cmp-table th {
+  padding: 10px 14px; text-align: left;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.cmp-table td {
+  padding: 12px 14px; border-bottom: 1px solid rgba(28,32,53,.7);
+  font-size: 13px; vertical-align: middle;
+}
+.cmp-table tr:last-child td { border: none; }
+.cmp-table tr:hover td { background: rgba(255,255,255,.02); }
+.cmp-table td:first-child { font-family: var(--mono); font-size: 11px; color: var(--text); }
+.cmp-table td:nth-child(2) { color: var(--arr); }
+.cmp-table td:nth-child(3) { color: var(--col); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 4px; font-family: var(--mono); font-size: 10px; }
+.b-yes  { background: rgba(74,222,128,.12); color: var(--green); }
+.b-no   { background: rgba(248,113,113,.12); color: var(--red); }
+.b-med  { background: rgba(250,204,21,.12); color: var(--yellow); }
+.b-arr  { background: var(--arr-dim); color: var(--arr); }
+.b-col  { background: var(--col-dim); color: var(--col); }
 
-  /* =====================
-     SECTION 5: PLAYGROUND
-     ===================== */
-  .playground-top {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  @media(max-width:600px){ .playground-top{grid-template-columns:1fr} }
+/* ─────────── SCENARIO CARDS ─────────── */
+.scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:580px){ .scenarios { grid-template-columns: 1fr; } }
+.scenario { border-radius: 14px; padding: 20px; border: 1.5px solid; transition: transform .25s; }
+.scenario:hover { transform: translateY(-3px); }
+.s-arr { border-color: rgba(56,189,248,.25); background: rgba(56,189,248,.04); }
+.s-col { border-color: rgba(251,146,60,.25); background: rgba(251,146,60,.04); }
+.s-icon { font-size: 26px; margin-bottom: 10px; }
+.s-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.s-arr .s-title { color: var(--arr); }
+.s-col .s-title { color: var(--col); }
+.s-body { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.s-code { margin-top: 12px; padding: 10px 14px; background: rgba(0,0,0,.4); border-radius: 8px; font-family: var(--mono); font-size: 11px; line-height: 1.7; }
+.s-arr .s-code { color: var(--arr); border-left: 2px solid rgba(56,189,248,.4); }
+.s-col .s-code { color: var(--col); border-left: 2px solid rgba(251,146,60,.4); }
 
-  .input-group { margin-bottom: 12px; }
-  .input-group label {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 6px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-  .pg-input {
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 14px;
-    border-radius: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    outline: none;
-    transition: border .2s;
-  }
-  .pg-input:focus { border-color: var(--arr); }
-  .pg-select { appearance: none; cursor: pointer; }
+/* ─────────── PLAYGROUND ─────────── */
+.pg-input { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-family: var(--mono); font-size: 12px; outline: none; width: 100%; transition: border .2s; }
+.pg-input:focus { border-color: var(--arr); }
+.pg-label { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+.pg-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+.pg-row > div { flex: 1; min-width: 140px; }
+.op-select { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-family: var(--mono); font-size: 12px; outline: none; width: 100%; cursor: pointer; appearance: none; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+@media(max-width:500px){ .result-grid { grid-template-columns: 1fr; } }
+.result-box { border-radius: 12px; padding: 18px; border: 1px solid var(--border); background: var(--surface); }
+.result-label { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+.r-arr .result-label { color: var(--arr); }
+.r-col .result-label { color: var(--col); }
+.result-code { font-family: var(--mono); font-size: 11px; line-height: 1.7; color: var(--muted); margin-bottom: 10px; }
+.result-items { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; align-items: center; }
 
-  .btn {
-    padding: 10px 20px;
-    border-radius: 6px;
-    border: none;
-    cursor: pointer;
-    font-family: 'Syne', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-    transition: all .2s;
-    margin: 4px;
-  }
-  .btn-arr { background: rgba(0,229,255,0.15); color: var(--arr); border: 1px solid var(--arr); }
-  .btn-arr:hover { background: rgba(0,229,255,0.25); }
-  .btn-col { background: rgba(255,107,53,0.15); color: var(--col); border: 1px solid var(--col); }
-  .btn-col:hover { background: rgba(255,107,53,0.25); }
+/* ─────────── TOOLTIP ─────────── */
+.tip { position: relative; display: inline-block; }
+.tip:hover::after {
+  content: attr(data-tip);
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: #1c2035; border: 1px solid var(--border);
+  color: var(--text); font-family: var(--mono); font-size: 10px;
+  padding: 5px 10px; border-radius: 6px; white-space: nowrap; z-index: 99;
+}
 
-  .pg-output {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    min-height: 80px;
-  }
-  .pg-output-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    color: var(--muted);
-    letter-spacing: 2px;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-  }
-  .pg-visual { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+/* ─────────── ANIMATIONS ─────────── */
+@keyframes popIn {
+  0%   { transform: scale(0) translateY(14px); opacity: 0; }
+  65%  { transform: scale(1.1); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes slideRight {
+  from { transform: translateX(-24px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 6px var(--arr-glow); }
+  50%      { box-shadow: 0 0 20px var(--arr-glow), 0 0 40px rgba(56,189,248,.15); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes walkRight {
+  0%   { transform: translateX(-30px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
 
-  /* =====================
-     SECTION 6: WHEN TO USE
-     ===================== */
-  .scenario-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  @media(max-width:600px){ .scenario-grid{grid-template-columns:1fr} }
+/* Slower pop for clarity */
+.pop   { animation: popIn .55s cubic-bezier(.34,1.56,.64,1) both; }
+.slide { animation: slideRight .45s ease both; }
+.walk  { animation: walkRight .5s ease both; }
 
-  .scenario-card {
-    border-radius: 10px;
-    padding: 16px;
-    border: 1px solid;
-  }
-  .sc-arr { border-color: rgba(0,229,255,0.25); background: rgba(0,229,255,0.05); }
-  .sc-col { border-color: rgba(255,107,53,0.25); background: rgba(255,107,53,0.05); }
+hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+.flow-arrow { text-align: center; font-size: 28px; color: var(--muted); line-height: 1; margin: 4px 0; }
 
-  .sc-title {
-    font-size: 14px; font-weight: 700;
-    margin-bottom: 6px;
-  }
-  .sc-arr .sc-title { color: var(--arr); }
-  .sc-col .sc-title { color: var(--col); }
-  .sc-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
-  .sc-icon { font-size: 22px; margin-bottom: 8px; }
+/* Step indicator */
+.step-indicator {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 10px; color: var(--muted);
+  margin-bottom: 8px;
+}
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border); transition: all .4s;
+}
+.step-dot.done { background: var(--green); box-shadow: 0 0 8px rgba(74,222,128,.5); }
+.step-dot.active { background: var(--yellow); box-shadow: 0 0 8px rgba(250,204,21,.5); }
 
-  /* FULL WIDTH PANEL */
-  .full-panel {
-    background: var(--card);
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    padding: 24px;
-    margin-bottom: 20px;
-  }
-
-  /* Animated indicator */
-  .live-dot {
-    display: inline-block; width: 7px; height: 7px;
-    border-radius: 50%; background: var(--green);
-    margin-right: 6px;
-    animation: blink 1.2s infinite;
-  }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
-
-  /* Tag */
-  .tag {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    padding: 2px 7px;
-    border-radius: 3px;
-    margin-left: 6px;
-    vertical-align: middle;
-  }
-  .tag-php { background: rgba(119,123,180,0.2); color: #7778b4; }
-  .tag-js  { background: rgba(255,209,0,0.15); color: #ffd100; }
-
-  .divider {
-    border: none; border-top: 1px solid var(--border);
-    margin: 20px 0;
-  }
-
-  /* highlight animation */
-  @keyframes flashIn {
-    0%  { transform: scale(1.3); opacity: 0; }
-    100%{ transform: scale(1);   opacity: 1; }
-  }
-  .flash { animation: flashIn .35s ease both; }
+/* Overhead indicator */
+.overhead-bar {
+  height: 6px; border-radius: 3px; margin-top: 6px; position: relative;
+  background: var(--border); overflow: hidden;
+}
+.overhead-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 1s ease;
+}
+.overhead-fill-arr { background: linear-gradient(90deg, var(--arr), rgba(56,189,248,.5)); }
+.overhead-fill-col { background: linear-gradient(90deg, var(--col), rgba(251,146,60,.5)); }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="page">
 
-  <header>
-    <div class="badge">▶ VISUAL SIMULATION</div>
-    <h1>
-      <span class="arr">Array</span>
-      <span class="vs">VS</span>
-      <span class="col">Collection</span>
-    </h1>
-    <p>Data structures বোঝার সবচেয়ে সহজ উপায় — দেখো, বোঝো, খেলো।</p>
-  </header>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">● Interactive Visual Simulation</div>
+  <h1><em>Array</em> vs <span>Collection</span></h1>
+  <p class="hero-sub">Step-by-step animated simulation — দেখো কিভাবে কাজ করে, বুঝো কখন কোনটা লাগবে।</p>
+</div>
 
-  <div class="tabs">
-    <div class="tab active" onclick="showSection('basics')">① Basics</div>
-    <div class="tab" onclick="showSection('operations')">② Operations</div>
-    <div class="tab" onclick="showSection('methods')">③ Methods</div>
-    <div class="tab" onclick="showSection('compare')">④ Comparison</div>
-    <div class="tab" onclick="showSection('playground')">⑤ Playground</div>
-    <div class="tab" onclick="showSection('when')">⑥ When to Use</div>
+<!-- NAV -->
+<div class="nav">
+  <div class="pill on"  onclick="show('memory')">🧠 Memory</div>
+  <div class="pill"     onclick="show('ops')">⚙️ Operations</div>
+  <div class="pill"     onclick="show('chain')">🔗 Chaining</div>
+  <div class="pill"     onclick="show('real')">🏗️ Real Examples</div>
+  <div class="pill"     onclick="show('compare')">📊 Compare</div>
+  <div class="pill"     onclick="show('play')">🎮 Playground</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 1: MEMORY
+══════════════════════════════════════════ -->
+<div class="sec on" id="sec-memory">
+
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">Memory তে কিভাবে থাকে?</h2>
+    <p style="color:var(--muted); font-size:13px;">Array = RAM এ পাশাপাশি boxes | Collection = Object header + Array data</p>
   </div>
 
-  <!-- ======================== SECTION 1: BASICS ======================== -->
-  <div class="section active" id="sec-basics">
-    <div class="split">
+  <!-- ANIMATED ALLOCATION DEMO -->
+  <div class="card" style="margin-bottom:16px; border-color:rgba(250,204,21,.2); background:rgba(250,204,21,.02)">
+    <div class="stripe" style="background:linear-gradient(90deg,var(--yellow),transparent)"></div>
+    <div class="card-title" style="color:var(--yellow)">🔬 Live RAM Allocation — দেখো কিভাবে memory নেয়</div>
 
-      <div class="panel arr-panel">
-        <div class="panel-title">📦 Array <span class="tag tag-php">PHP</span><span class="tag tag-js">JS</span></div>
-        <div class="memory-strip" id="arr-memory"></div>
-        <div class="addr-row" id="arr-addr"></div>
-        <div class="desc-text">
-          Array হলো <strong>contiguous memory</strong> তে সাজানো elements এর একটি list।<br><br>
-          • <strong>Indexed:</strong> প্রতিটি element এর একটি numeric index আছে (0 থেকে শুরু)<br>
-          • <strong>Fixed type</strong> (C/Java) বা mixed type (PHP/JS)<br>
-          • Direct access: <code style="color:var(--arr)">arr[2]</code> → তাৎক্ষণিক<br>
-          • PHP তে associative array ও হয়<br><br>
-          <span class="key-badge k-arr">O(1) access</span>
-          <span class="key-badge k-arr">Ordered</span>
-          <span class="key-badge k-arr">Primitive</span>
-        </div>
-      </div>
-
-      <div class="panel col-panel">
-        <div class="panel-title">🗂️ Collection <span class="tag tag-php">Laravel</span></div>
-        <div class="nodes-wrap" id="col-nodes"></div>
-        <div class="desc-text">
-          Collection হলো Array বা Object এর উপরে তৈরি একটি <strong>powerful wrapper class</strong>।<br><br>
-          • Laravel এর <code style="color:var(--col)">Illuminate\Support\Collection</code><br>
-          • Chainable methods: <code style="color:var(--col)">->filter()->map()->first()</code><br>
-          • Lazy evaluation সম্ভব<br>
-          • Eloquent queries automatically Collection return করে<br><br>
-          <span class="key-badge k-col">Fluent API</span>
-          <span class="key-badge k-col">Chainable</span>
-          <span class="key-badge k-col">Object</span>
-        </div>
-      </div>
-
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn btn-green" onclick="startAllocDemo()">▶ Animate Allocation</button>
+      <button class="btn btn-neutral" onclick="resetAllocDemo()">↺ Reset</button>
     </div>
 
-    <div class="full-panel" style="margin-top:20px">
-      <div class="panel-title" style="color:var(--yellow); font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;">💡 একটা সহজ উদাহরণ</div>
-      <div class="split">
-        <div>
-          <div class="op-label">Array (PHP)</div>
-          <div class="op-code">$students = ['Rahim', 'Karim', 'Jamal'];
-echo $students[0]; // Rahim
-echo count($students); // 3</div>
-        </div>
-        <div>
-          <div class="op-label">Collection (Laravel)</div>
-          <div class="op-code">$students = collect(['Rahim', 'Karim', 'Jamal']);
-$first = $students->first(); // Rahim
-$count = $students->count(); // 3
-$upper = $students->map(fn($s) => strtoupper($s));</div>
-        </div>
+    <div class="step-indicator" id="alloc-steps">
+      <div class="step-dot" id="sd1"></div><span id="sl1" style="opacity:.4">Array allocate</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <div class="step-dot" id="sd2"></div><span id="sl2" style="opacity:.4">collect() wrap</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <div class="step-dot" id="sd3"></div><span id="sl3" style="opacity:.4">তুলনা</span>
+    </div>
+
+    <!-- RAM grid — 24 cells total -->
+    <div class="alloc-title" style="margin-top:12px">RAM — 24 টি Slot (প্রতিটি = 8 bytes)</div>
+    <div class="ram-grid" id="ram-grid">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- Legend -->
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+      <div class="alloc-leg-item"><div class="alloc-leg-dot" style="background:var(--arr-dim); border:1px solid rgba(56,189,248,.4)"></div> Array data</div>
+      <div class="alloc-leg-item"><div class="alloc-leg-dot" style="background:rgba(192,132,252,.15); border:1px solid rgba(192,132,252,.4)"></div> Collection metadata</div>
+      <div class="alloc-leg-item"><div class="alloc-leg-dot" style="background:var(--col-dim); border:1px solid rgba(251,146,60,.4)"></div> Collection array copy</div>
+      <div class="alloc-leg-item"><div class="alloc-leg-dot" style="background:rgba(255,255,255,.02); border:1px solid var(--border)"></div> Free / other</div>
+    </div>
+
+    <!-- Memory usage bar -->
+    <div class="alloc-title">Memory Usage — কে কতটা নেয়</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div>
+        <div style="font-family:var(--mono); font-size:9px; color:var(--arr); letter-spacing:1px; margin-bottom:4px">📦 ARRAY — <span id="arr-bytes">0</span> bytes</div>
+        <div class="overhead-bar"><div class="overhead-fill overhead-fill-arr" id="arr-fill" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono); font-size:9px; color:var(--col); letter-spacing:1px; margin-bottom:4px">🗂️ COLLECTION — <span id="col-bytes">0</span> bytes</div>
+        <div class="overhead-bar"><div class="overhead-fill overhead-fill-col" id="col-fill" style="width:0%"></div></div>
       </div>
     </div>
+
+    <div class="step-log" id="alloc-log" style="margin-top:12px">▷ "Animate Allocation" বাটন চাপো — দেখো RAM তে কী হয়</div>
   </div>
 
-  <!-- ======================== SECTION 2: OPERATIONS ======================== -->
-  <div class="section" id="sec-operations">
-    <div class="split">
+  <!-- TWO COL: ARRAY vs COLLECTION concept -->
+  <div class="two-col" style="margin-bottom:16px">
 
-      <div class="panel arr-panel">
-        <div class="panel-title">📦 Array Operations</div>
+    <!-- ARRAY -->
+    <div class="card">
+      <div class="stripe arr-stripe"></div>
+      <div class="card-title arr-title">📦 Array — Contiguous Memory</div>
 
-        <div class="op-demo">
-          <div class="op-label">➕ Push (element যোগ)</div>
-          <div class="op-code">$arr = [10, 20, 30];
-$arr[] = 40; // push
-// Result: [10, 20, 30, 40]</div>
-          <div class="visual-result" id="arr-push-vis"></div>
+      <div class="mem-map-title">RAM Layout <span></span></div>
+
+      <!-- Static visual showing contiguous layout -->
+      <div style="display:flex; gap:0; margin-bottom:6px; border-radius:8px; overflow:hidden; border:1px solid rgba(56,189,248,.2)">
+        <div style="flex:1; background:var(--arr-dim); padding:10px 6px; text-align:center; border-right:1px solid rgba(56,189,248,.15)">
+          <div style="font-family:var(--mono); font-size:14px; color:var(--arr); font-weight:700">🍎</div>
+          <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:3px">[0]<br>0x100</div>
         </div>
-
-        <hr class="divider">
-
-        <div class="op-demo">
-          <div class="op-label">🔍 Access by Index</div>
-          <div class="op-code">$arr[2]; // → 30 (instant!)</div>
-          <div class="visual-result" id="arr-access-vis"></div>
+        <div style="flex:1; background:var(--arr-dim); padding:10px 6px; text-align:center; border-right:1px solid rgba(56,189,248,.15)">
+          <div style="font-family:var(--mono); font-size:14px; color:var(--arr); font-weight:700">🍌</div>
+          <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:3px">[1]<br>0x108</div>
         </div>
-
-        <hr class="divider">
-
-        <div class="op-demo">
-          <div class="op-label">🔄 Loop</div>
-          <div class="op-code">foreach ($arr as $key => $val) {
-    echo "$key: $val";
-}</div>
-          <div class="visual-result" id="arr-loop-vis"></div>
+        <div style="flex:1; background:var(--arr-dim); padding:10px 6px; text-align:center; border-right:1px solid rgba(56,189,248,.15)">
+          <div style="font-family:var(--mono); font-size:14px; color:var(--arr); font-weight:700">🍇</div>
+          <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:3px">[2]<br>0x110</div>
+        </div>
+        <div style="flex:1; background:var(--arr-dim); padding:10px 6px; text-align:center;">
+          <div style="font-family:var(--mono); font-size:14px; color:var(--arr); font-weight:700">🍓</div>
+          <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:3px">[3]<br>0x118</div>
         </div>
       </div>
-
-      <div class="panel col-panel">
-        <div class="panel-title">🗂️ Collection Operations</div>
-
-        <div class="op-demo">
-          <div class="op-label">➕ Push (element যোগ)</div>
-          <div class="op-code">$col = collect([10, 20, 30]);
-$col->push(40);
-// Result: [10, 20, 30, 40]</div>
-          <div class="visual-result" id="col-push-vis"></div>
-        </div>
-
-        <hr class="divider">
-
-        <div class="op-demo">
-          <div class="op-label">🔍 Filter + Map (chain করো)</div>
-          <div class="op-code">$result = $col
-  ->filter(fn($v) => $v > 15)
-  ->map(fn($v) => $v * 2);
-// [40, 60, 80]</div>
-          <div class="visual-result" id="col-filter-vis"></div>
-        </div>
-
-        <hr class="divider">
-
-        <div class="op-demo">
-          <div class="op-label">🔄 each() দিয়ে loop</div>
-          <div class="op-code">$col->each(function($val, $key) {
-    echo "$key: $val";
-});</div>
-          <div class="visual-result" id="col-loop-vis"></div>
-        </div>
+      <div style="font-family:var(--mono); font-size:9px; color:var(--muted); margin-bottom:14px; padding:6px 10px; background:rgba(56,189,248,.04); border-radius:6px; border-left:2px solid rgba(56,189,248,.2)">
+        ↔ পাশাপাশি, সমান gap — প্রতিটা 8 bytes, total = 4×8 = <span style="color:var(--arr)">32 bytes</span>
       </div>
 
-    </div>
-  </div>
+      <div class="code"><span class="c-cm">// PHP Array</span>
+<span class="c-var">$fruits</span> = [<span class="c-str">'🍎'</span>, <span class="c-str">'🍌'</span>, <span class="c-str">'🍇'</span>, <span class="c-str">'🍓'</span>];
 
-  <!-- ======================== SECTION 3: METHODS ======================== -->
-  <div class="section" id="sec-methods">
-    <div class="split">
+<span class="c-cm">// Index দিয়ে সরাসরি access — O(1)</span>
+<span class="c-kw">echo</span> <span class="c-var">$fruits</span>[<span class="c-num">2</span>]; <span class="c-cm">// → 🍇</span>
+<span class="c-cm">// Math: 0x100 + (2 × 8) = 0x110 ✓</span></div>
 
-      <div class="panel arr-panel">
-        <div class="panel-title">📦 PHP Array Functions</div>
-        <div class="method-grid">
-          <div class="method-card arr-method">
-            <div class="method-name">array_push()</div>
-            <div class="method-desc">Array এর শেষে element যোগ করে</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_pop()</div>
-            <div class="method-desc">শেষ element সরায় ও return করে</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_filter()</div>
-            <div class="method-desc">Callback দিয়ে filter করে, নতুন array দেয়</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_map()</div>
-            <div class="method-desc">প্রতিটি element transform করে</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">usort()</div>
-            <div class="method-desc">Custom callback দিয়ে sort করে</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_search()</div>
-            <div class="method-desc">Value খুঁজে index return করে</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_slice()</div>
-            <div class="method-desc">Array এর একটি অংশ নেয়</div>
-          </div>
-          <div class="method-card arr-method">
-            <div class="method-name">array_merge()</div>
-            <div class="method-desc">দুটো array কে একসাথে জোড়া লাগায়</div>
-          </div>
-        </div>
+      <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+        <span class="badge b-arr">Contiguous</span>
+        <span class="badge b-yes">O(1) Access</span>
+        <span class="badge b-yes">~32 bytes</span>
       </div>
-
-      <div class="panel col-panel">
-        <div class="panel-title">🗂️ Collection Methods (Laravel)</div>
-        <div class="method-grid">
-          <div class="method-card col-method">
-            <div class="method-name">->filter()</div>
-            <div class="method-desc">Condition অনুযায়ী elements রাখে</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->map()</div>
-            <div class="method-desc">প্রতিটি item transform করে</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->first()</div>
-            <div class="method-desc">প্রথম matching item দেয়</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->pluck()</div>
-            <div class="method-desc">নির্দিষ্ট key এর values নিয়ে আসে</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->sortBy()</div>
-            <div class="method-desc">Key বা callback দিয়ে sort</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->groupBy()</div>
-            <div class="method-desc">Key অনুযায়ী group করে দেয়</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->reduce()</div>
-            <div class="method-desc">সব item মিলিয়ে একটা value তৈরি</div>
-          </div>
-          <div class="method-card col-method">
-            <div class="method-name">->chunk()</div>
-            <div class="method-desc">ছোট ছোট ভাগে ভাগ করে দেয়</div>
-          </div>
-        </div>
-        <div style="margin-top:14px; padding: 10px 14px; background:rgba(255,107,53,0.08); border-radius:6px; border-left: 2px solid var(--col);">
-          <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--col); margin-bottom:6px;">✨ METHOD CHAINING</div>
-          <div class="op-code" style="margin:0">$col->filter()->map()->sortBy()->take(5)->toArray();</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- ======================== SECTION 4: COMPARISON ======================== -->
-  <div class="section" id="sec-compare">
-    <div class="full-panel">
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th style="text-align:left; color:var(--muted)">Feature</th>
-            <th style="text-align:center">📦 Array</th>
-            <th style="text-align:center">🗂️ Collection</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Type</td>
-            <td style="text-align:center"><span class="k-arr key-badge">Primitive</span></td>
-            <td style="text-align:center"><span class="k-col key-badge">Object/Class</span></td>
-          </tr>
-          <tr>
-            <td>Method Chaining</td>
-            <td style="text-align:center"><span class="no">✗ নেই</span></td>
-            <td style="text-align:center"><span class="yes">✓ আছে</span></td>
-          </tr>
-          <tr>
-            <td>Memory Usage</td>
-            <td style="text-align:center"><span class="yes">✓ কম</span></td>
-            <td style="text-align:center"><span class="neu">~ বেশি</span></td>
-          </tr>
-          <tr>
-            <td>Performance (raw)</td>
-            <td style="text-align:center"><span class="yes">✓ দ্রুত</span></td>
-            <td style="text-align:center"><span class="neu">~ একটু ধীর</span></td>
-          </tr>
-          <tr>
-            <td>Readability</td>
-            <td style="text-align:center"><span class="neu">~ মাঝারি</span></td>
-            <td style="text-align:center"><span class="yes">✓ অনেক সুন্দর</span></td>
-          </tr>
-          <tr>
-            <td>Eloquent Integration</td>
-            <td style="text-align:center"><span class="no">✗ নেই</span></td>
-            <td style="text-align:center"><span class="yes">✓ Built-in</span></td>
-          </tr>
-          <tr>
-            <td>Lazy Evaluation</td>
-            <td style="text-align:center"><span class="no">✗ নেই</span></td>
-            <td style="text-align:center"><span class="yes">✓ LazyCollection</span></td>
-          </tr>
-          <tr>
-            <td>Custom Macros</td>
-            <td style="text-align:center"><span class="no">✗ নেই</span></td>
-            <td style="text-align:center"><span class="yes">✓ আছে</span></td>
-          </tr>
-          <tr>
-            <td>toArray() / toJson()</td>
-            <td style="text-align:center"><span class="neu">Manual</span></td>
-            <td style="text-align:center"><span class="yes">✓ Built-in</span></td>
-          </tr>
-          <tr>
-            <td>Available In</td>
-            <td style="text-align:center">PHP, JS সব জায়গায়</td>
-            <td style="text-align:center">Laravel Framework</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
 
-    <div class="split">
-      <div class="panel arr-panel">
-        <div class="panel-title">📦 Array — সুবিধা & অসুবিধা</div>
-        <div class="desc-text">
-          <strong style="color:var(--green)">✓ সুবিধা:</strong><br>
-          • Memory efficient — কম RAM লাগে<br>
-          • Framework ছাড়াও কাজ করে<br>
-          • Index access O(1) — অনেক দ্রুত<br>
-          • Pure PHP, universally compatible<br><br>
-          <strong style="color:var(--red)">✗ অসুবিধা:</strong><br>
-          • Complex operations এ কোড ugly হয়<br>
-          • Chaining নেই, nested calls লাগে<br>
-          • array_map(array_filter($arr, ...)) — পড়তে কষ্ট
+    <!-- COLLECTION -->
+    <div class="card">
+      <div class="stripe col-stripe"></div>
+      <div class="card-title col-title">🗂️ Collection — Object + Array</div>
+
+      <div class="mem-map-title">RAM Layout <span></span></div>
+
+      <!-- Object header block -->
+      <div style="border:1.5px dashed rgba(192,132,252,.4); border-radius:10px; padding:10px; margin-bottom:8px; background:rgba(192,132,252,.04)">
+        <div style="font-family:var(--mono); font-size:8px; color:var(--purple); letter-spacing:2px; margin-bottom:6px; text-transform:uppercase">Collection Object Header (~56 bytes)</div>
+        <div style="display:flex; gap:4px;">
+          <div style="flex:1; background:rgba(192,132,252,.12); border:1px solid rgba(192,132,252,.3); border-radius:5px; padding:6px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--purple)">class<br>pointer</div>
+          </div>
+          <div style="flex:1; background:rgba(192,132,252,.12); border:1px solid rgba(192,132,252,.3); border-radius:5px; padding:6px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--purple)">refcount</div>
+          </div>
+          <div style="flex:1; background:rgba(192,132,252,.12); border:1px solid rgba(192,132,252,.3); border-radius:5px; padding:6px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--purple)">items<br>ptr →</div>
+          </div>
+          <div style="flex:1; background:rgba(192,132,252,.12); border:1px solid rgba(192,132,252,.3); border-radius:5px; padding:6px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:9px; color:var(--purple)">methods<br>table →</div>
+          </div>
         </div>
       </div>
-      <div class="panel col-panel">
-        <div class="panel-title">🗂️ Collection — সুবিধা & অসুবিধা</div>
-        <div class="desc-text">
-          <strong style="color:var(--green)">✓ সুবিধা:</strong><br>
-          • Super readable, expressive code<br>
-          • 100+ built-in methods<br>
-          • Eloquent এর সাথে perfect integration<br>
-          • LazyCollection দিয়ে millions of rows handle<br><br>
-          <strong style="color:var(--red)">✗ অসুবিধা:</strong><br>
-          • Laravel ছাড়া ব্যবহার করতে package লাগবে<br>
-          • Overhead আছে — simple কাজে overkill<br>
-          • নতুনদের জন্য methods মনে রাখা কঠিন
+
+      <!-- Arrow -->
+      <div style="text-align:center; font-family:var(--mono); font-size:11px; color:var(--muted); margin:2px 0">↓ items pointer টি নিচে point করে</div>
+
+      <!-- Wrapped array -->
+      <div style="border:1.5px dashed rgba(251,146,60,.4); border-radius:10px; padding:10px; margin-bottom:8px; background:rgba(251,146,60,.03)">
+        <div style="font-family:var(--mono); font-size:8px; color:var(--col); letter-spacing:2px; margin-bottom:6px; text-transform:uppercase">Wrapped Array Data (~32 bytes)</div>
+        <div style="display:flex; gap:0; border-radius:6px; overflow:hidden; border:1px solid rgba(251,146,60,.2)">
+          <div style="flex:1; background:var(--col-dim); padding:8px 4px; text-align:center; border-right:1px solid rgba(251,146,60,.1)">
+            <div style="font-family:var(--mono); font-size:12px; color:var(--col)">🍎</div>
+            <div style="font-family:var(--mono); font-size:7px; color:var(--muted)">0x200</div>
+          </div>
+          <div style="flex:1; background:var(--col-dim); padding:8px 4px; text-align:center; border-right:1px solid rgba(251,146,60,.1)">
+            <div style="font-family:var(--mono); font-size:12px; color:var(--col)">🍌</div>
+            <div style="font-family:var(--mono); font-size:7px; color:var(--muted)">0x208</div>
+          </div>
+          <div style="flex:1; background:var(--col-dim); padding:8px 4px; text-align:center; border-right:1px solid rgba(251,146,60,.1)">
+            <div style="font-family:var(--mono); font-size:12px; color:var(--col)">🍇</div>
+            <div style="font-family:var(--mono); font-size:7px; color:var(--muted)">0x210</div>
+          </div>
+          <div style="flex:1; background:var(--col-dim); padding:8px 4px; text-align:center;">
+            <div style="font-family:var(--mono); font-size:12px; color:var(--col)">🍓</div>
+            <div style="font-family:var(--mono); font-size:7px; color:var(--muted)">0x218</div>
+          </div>
         </div>
+      </div>
+
+      <div style="font-family:var(--mono); font-size:9px; color:var(--muted); margin-bottom:14px; padding:6px 10px; background:rgba(251,146,60,.04); border-radius:6px; border-left:2px solid rgba(251,146,60,.2)">
+        Object header (~56B) + Array data (32B) = মোট <span style="color:var(--col)">~88 bytes</span> — প্রায় 2.75× বেশি!
+      </div>
+
+      <div class="code"><span class="c-cm">// Laravel Collection</span>
+<span class="c-var">$fruits</span> = <span class="c-fn">collect</span>([<span class="c-str">'🍎'</span>, <span class="c-str">'🍌'</span>, <span class="c-str">'🍇'</span>, <span class="c-str">'🍓'</span>]);
+
+<span class="c-cm">// Object টা পয়েন্টার দিয়ে array access করে</span>
+<span class="c-var">$first</span> = <span class="c-var">$fruits</span>-><span class="c-fn">first</span>(); <span class="c-cm">// → 🍎</span></div>
+
+      <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;">
+        <span class="badge b-col">Object Wrapper</span>
+        <span class="badge b-yes">Chainable</span>
+        <span class="badge b-med">~88 bytes</span>
       </div>
     </div>
   </div>
 
-  <!-- ======================== SECTION 5: PLAYGROUND ======================== -->
-  <div class="section" id="sec-playground">
-    <div class="full-panel">
-      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;">
-        <span class="live-dot"></span> Interactive Simulation
-      </div>
+  <!-- INDEX ACCESS ANIMATION -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="stripe" style="background:linear-gradient(90deg,var(--arr),var(--col))"></div>
+    <div class="card-title" style="color:var(--text)">⚡ Index Access — কিভাবে element খোঁজে?</div>
 
-      <div class="playground-top">
-        <div>
-          <div class="input-group">
-            <label>Numbers লেখো (comma দিয়ে আলাদা করো)</label>
-            <input class="pg-input" id="pg-input" value="5, 12, 3, 8, 19, 7, 14" placeholder="e.g. 5, 12, 3">
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+      <button class="btn btn-arr" onclick="animateAccess(2, 'arr')">📦 Array[2] খোঁজো</button>
+      <button class="btn btn-col" onclick="animateAccess(2, 'col')">🗂️ Collection->get(2) খোঁজো</button>
+      <button class="btn btn-neutral" onclick="resetAccess()">↺ Reset</button>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="mem-label" style="color:var(--arr)">Array — Direct Formula</div>
+        <div id="access-arr-vis" style="display:flex; gap:0; border-radius:8px; overflow:hidden; border:1px solid rgba(56,189,248,.15); margin-bottom:8px">
+          <div class="access-cell" data-idx="0" style="flex:1; padding:10px 4px; text-align:center; background:var(--arr-dim); border-right:1px solid rgba(56,189,248,.1); transition:all .5s">
+            <div style="font-size:16px">🍎</div>
+            <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[0]</div>
           </div>
-          <div class="input-group">
-            <label>Operation বেছে নাও</label>
-            <select class="pg-input pg-select" id="pg-op">
-              <option value="all">Show All</option>
-              <option value="filter-gt10">Filter > 10</option>
-              <option value="map-double">Map × 2</option>
-              <option value="sort-asc">Sort (ascending)</option>
-              <option value="first">First Only</option>
-              <option value="sum">Sum</option>
-              <option value="reverse">Reverse</option>
-            </select>
+          <div class="access-cell" data-idx="1" style="flex:1; padding:10px 4px; text-align:center; background:var(--arr-dim); border-right:1px solid rgba(56,189,248,.1); transition:all .5s">
+            <div style="font-size:16px">🍌</div>
+            <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[1]</div>
           </div>
-          <div>
-            <button class="btn btn-arr" onclick="runPlayground('array')">Run as Array</button>
-            <button class="btn btn-col" onclick="runPlayground('collection')">Run as Collection</button>
+          <div class="access-cell" data-idx="2" style="flex:1; padding:10px 4px; text-align:center; background:var(--arr-dim); border-right:1px solid rgba(56,189,248,.1); transition:all .5s">
+            <div style="font-size:16px">🍇</div>
+            <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[2]</div>
+          </div>
+          <div class="access-cell" data-idx="3" style="flex:1; padding:10px 4px; text-align:center; background:var(--arr-dim); transition:all .5s">
+            <div style="font-size:16px">🍓</div>
+            <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[3]</div>
           </div>
         </div>
-        <div>
-          <div class="op-label" style="margin-bottom:8px">Generated Code</div>
-          <div class="op-code" id="pg-code" style="min-height: 100px; line-height: 1.7;">← একটা operation select করো</div>
+        <div class="step-log" id="access-arr-log">▷ "Array[2] খোঁজো" বাটন চাপো</div>
+      </div>
+      <div>
+        <div class="mem-label" style="color:var(--col)">Collection — Object → Pointer → Array</div>
+        <div id="access-col-vis" style="margin-bottom:8px">
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+            <div id="col-obj-box" style="padding:8px 12px; border-radius:7px; background:rgba(192,132,252,.1); border:1px solid rgba(192,132,252,.3); font-family:var(--mono); font-size:9px; color:var(--purple); transition:all .5s; white-space:nowrap">Collection Object</div>
+            <div id="col-ptr-arrow" style="font-size:12px; color:var(--muted); opacity:.3; transition:all .5s">——›</div>
+            <div id="col-arr-box" style="padding:8px 12px; border-radius:7px; background:var(--col-dim); border:1px solid rgba(251,146,60,.3); font-family:var(--mono); font-size:9px; color:var(--col); transition:all .5s; white-space:nowrap; opacity:.4">items array</div>
+          </div>
+          <div style="display:flex; gap:0; border-radius:8px; overflow:hidden; border:1px solid rgba(251,146,60,.15)">
+            <div class="access-cell-col" data-idx="0" style="flex:1; padding:10px 4px; text-align:center; background:var(--col-dim); border-right:1px solid rgba(251,146,60,.1); transition:all .5s">
+              <div style="font-size:16px">🍎</div>
+              <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[0]</div>
+            </div>
+            <div class="access-cell-col" data-idx="1" style="flex:1; padding:10px 4px; text-align:center; background:var(--col-dim); border-right:1px solid rgba(251,146,60,.1); transition:all .5s">
+              <div style="font-size:16px">🍌</div>
+              <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[1]</div>
+            </div>
+            <div class="access-cell-col" data-idx="2" style="flex:1; padding:10px 4px; text-align:center; background:var(--col-dim); border-right:1px solid rgba(251,146,60,.1); transition:all .5s">
+              <div style="font-size:16px">🍇</div>
+              <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[2]</div>
+            </div>
+            <div class="access-cell-col" data-idx="3" style="flex:1; padding:10px 4px; text-align:center; background:var(--col-dim); transition:all .5s">
+              <div style="font-size:16px">🍓</div>
+              <div style="font-family:var(--mono); font-size:8px; color:var(--muted); margin-top:2px">[3]</div>
+            </div>
+          </div>
+        </div>
+        <div class="step-log" id="access-col-log">▷ "Collection->get(2) খোঁজো" বাটন চাপো</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY INSIGHT -->
+  <div class="card" style="border-color:rgba(250,204,21,.25); background:rgba(250,204,21,.03);">
+    <div style="font-family:var(--mono); font-size:10px; color:var(--yellow); letter-spacing:3px; margin-bottom:14px; text-transform:uppercase;">💡 Core Insight</div>
+    <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:center;">
+      <div style="text-align:center; padding:16px; background:var(--arr-dim); border-radius:10px; border:1px solid rgba(56,189,248,.2)">
+        <div style="font-size:2rem; margin-bottom:6px">📦</div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--arr); font-weight:700">ARRAY</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">Plain data<br>~32 bytes</div>
+      </div>
+      <div><div style="font-family:var(--mono); font-size:18px; color:var(--yellow); text-align:center">→<br>collect()<br>→</div></div>
+      <div style="text-align:center; padding:16px; background:var(--col-dim); border-radius:10px; border:1px solid rgba(251,146,60,.2)">
+        <div style="font-size:2rem; margin-bottom:6px">🗂️</div>
+        <div style="font-family:var(--mono); font-size:11px; color:var(--col); font-weight:700">COLLECTION</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px">Array + Object<br>~88 bytes</div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:14px; font-size:13px; color:var(--muted)">
+      Collection আসলে Array কেই wrap করে — extra memory নেয় কিন্তু কোড অনেক সুন্দর হয়
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 2: OPERATIONS
+══════════════════════════════════════════ -->
+<div class="sec" id="sec-ops">
+
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">Operations — Step by Step দেখো</h2>
+    <p style="color:var(--muted); font-size:13px;">Button চাপো, animation দেখো, বুঝে নাও।</p>
+  </div>
+
+  <!-- PUSH SIMULATION -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="stripe" style="background:linear-gradient(90deg,var(--green),transparent)"></div>
+    <div class="card-title" style="color:var(--green)">➕ PUSH — নতুন element যোগ করা</div>
+    <div class="two-col">
+      <div>
+        <div class="mem-label" style="color:var(--arr)">Array — array_push() / $arr[]</div>
+        <div class="sim-wrap">
+          <div class="sim-header">
+            <div class="sim-title" style="color:var(--arr)">Live Simulation</div>
+            <div class="sim-controls">
+              <button class="btn btn-neutral" onclick="resetPush()">↺ Reset</button>
+              <button class="btn btn-arr" onclick="stepPush()">▶ Push 99</button>
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="sim-stage">
+              <div class="sim-stage-label">Memory — Contiguous</div>
+              <div id="push-arr-stage" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+            </div>
+            <div class="step-log" id="push-arr-log">▷ Button চাপো array তে 99 push হবে</div>
+          </div>
         </div>
       </div>
-
-      <div class="split">
-        <div class="pg-output">
-          <div class="pg-output-title">📦 Array Result</div>
-          <div class="pg-visual" id="pg-arr-out"><span style="color:var(--muted); font-size:12px">Run করো...</span></div>
-        </div>
-        <div class="pg-output">
-          <div class="pg-output-title">🗂️ Collection Result</div>
-          <div class="pg-visual" id="pg-col-out"><span style="color:var(--muted); font-size:12px">Run করো...</span></div>
+      <div>
+        <div class="mem-label" style="color:var(--col)">Collection — ->push()</div>
+        <div class="sim-wrap">
+          <div class="sim-header">
+            <div class="sim-title" style="color:var(--col)">Live Simulation</div>
+            <div class="sim-controls">
+              <button class="btn btn-neutral" onclick="resetColPush()">↺ Reset</button>
+              <button class="btn btn-col" onclick="stepColPush()">▶ Push 99</button>
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="sim-stage">
+              <div class="sim-stage-label">Collection Object</div>
+              <div id="push-col-stage" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+            </div>
+            <div class="step-log" id="push-col-log">▷ Button চাপো collection তে 99 push হবে</div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ======================== SECTION 6: WHEN TO USE ======================== -->
-  <div class="section" id="sec-when">
-    <div class="full-panel" style="margin-bottom:20px">
-      <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--yellow); letter-spacing:2px; text-transform:uppercase; margin-bottom:16px;">🤔 কখন কোনটা ব্যবহার করবো?</div>
-      <div class="scenario-grid">
-
-        <div class="scenario-card sc-arr">
-          <div class="sc-icon">⚡</div>
-          <div class="sc-title">Array ব্যবহার করো যখন...</div>
-          <div class="sc-desc">
-            • Simple list of values, no complex manipulation<br>
-            • Performance critical loops (millions of items)<br>
-            • Framework ছাড়া pure PHP script<br>
-            • Config, small lookup table<br>
-            • Function এ quick temporary storage
+  <!-- FILTER SIMULATION -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="stripe" style="background:linear-gradient(90deg,var(--purple),transparent)"></div>
+    <div class="card-title" style="color:var(--purple)">🔍 FILTER — শুধু বড় numbers রাখো (> 30)</div>
+    <div class="two-col">
+      <div>
+        <div class="mem-label" style="color:var(--arr)">Array — array_filter()</div>
+        <div class="sim-wrap">
+          <div class="sim-header">
+            <div class="sim-title" style="color:var(--arr)">Step Simulation</div>
+            <div class="sim-controls">
+              <button class="btn btn-neutral" onclick="initFilter()">↺ Reset</button>
+              <button class="btn btn-arr" onclick="stepArrFilter()">▶ Next Step</button>
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="sim-stage">
+              <div class="sim-stage-label">Checking each item</div>
+              <div id="filter-arr-stage" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+            </div>
+            <div class="step-log" id="filter-arr-log">▷ Filter শুরু করতে Next Step চাপো</div>
           </div>
         </div>
-
-        <div class="scenario-card sc-col">
-          <div class="sc-icon">🚀</div>
-          <div class="sc-title">Collection ব্যবহার করো যখন...</div>
-          <div class="sc-desc">
-            • Eloquent query results process করতে<br>
-            • Multiple filter/map/sort chain করতে হবে<br>
-            • Readable, maintainable code চাও<br>
-            • API response format করতে<br>
-            • groupBy, pluck, chunk দরকার
+      </div>
+      <div>
+        <div class="mem-label" style="color:var(--col)">Collection — ->filter()</div>
+        <div class="sim-wrap">
+          <div class="sim-header">
+            <div class="sim-title" style="color:var(--col)">Step Simulation</div>
+            <div class="sim-controls">
+              <button class="btn btn-neutral" onclick="initFilter()">↺ Reset</button>
+              <button class="btn btn-col" onclick="stepColFilter()">▶ Next Step</button>
+            </div>
+          </div>
+          <div class="sim-body">
+            <div class="sim-stage">
+              <div class="sim-stage-label">Checking each item</div>
+              <div id="filter-col-stage" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div>
+            </div>
+            <div class="step-log" id="filter-col-log">▷ Filter শুরু করতে Next Step চাপো</div>
           </div>
         </div>
-
-        <div class="scenario-card sc-arr">
-          <div class="sc-icon">📝</div>
-          <div class="sc-title">Real Example (Array)</div>
-          <div class="sc-desc">
-            <span style="color:var(--arr)">// Config এ array perfect</span><br>
-            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text)">
-              $config = ['host' => 'localhost',<br>
-              &nbsp;&nbsp;'port' => 3306];<br><br>
-              // Simple numeric loop<br>
-              for ($i = 0; $i < count($arr); $i++)
-            </span>
-          </div>
-        </div>
-
-        <div class="scenario-card sc-col">
-          <div class="sc-icon">📝</div>
-          <div class="sc-title">Real Example (Collection)</div>
-          <div class="sc-desc">
-            <span style="color:var(--col)">// Eloquent + Collection</span><br>
-            <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text)">
-              User::all()<br>
-              &nbsp;&nbsp;->filter(fn($u) => $u->active)<br>
-              &nbsp;&nbsp;->pluck('email')<br>
-              &nbsp;&nbsp;->toArray();
-            </span>
-          </div>
-        </div>
-
       </div>
     </div>
-
-    <div class="full-panel">
-      <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--green); letter-spacing:2px; margin-bottom:14px;">💡 PRO TIP: CONVERT BETWEEN THEM</div>
-      <div class="split">
-        <div>
-          <div class="op-label">Array → Collection</div>
-          <div class="op-code">$arr = [1, 2, 3, 4, 5];
-$col = collect($arr);
-// এখন সব Collection methods ব্যবহার করো!</div>
-        </div>
-        <div>
-          <div class="op-label">Collection → Array</div>
-          <div class="op-code">$col = collect([1, 2, 3]);
-$arr = $col->toArray();
-// সাধারণ PHP array তে ফিরে এলো</div>
-        </div>
-      </div>
+    <div style="margin-top:14px" class="two-col">
+      <div class="code"><span class="c-var">$nums</span> = [<span class="c-num">15</span>, <span class="c-num">42</span>, <span class="c-num">8</span>, <span class="c-num">67</span>, <span class="c-num">23</span>, <span class="c-num">91</span>];
+<span class="c-var">$big</span> = <span class="c-fn">array_filter</span>(
+  <span class="c-var">$nums</span>,
+  <span class="c-kw">fn</span>(<span class="c-var">$v</span>) => <span class="c-var">$v</span> > <span class="c-num">30</span>
+); <span class="c-cm">// [42, 67, 91]</span></div>
+      <div class="code"><span class="c-var">$nums</span> = <span class="c-fn">collect</span>([<span class="c-num">15</span>, <span class="c-num">42</span>, <span class="c-num">8</span>, <span class="c-num">67</span>, <span class="c-num">23</span>, <span class="c-num">91</span>]);
+<span class="c-var">$big</span> = <span class="c-var">$nums</span>
+  -><span class="c-fn">filter</span>(<span class="c-kw">fn</span>(<span class="c-var">$v</span>) => <span class="c-var">$v</span> > <span class="c-num">30</span>);
+<span class="c-cm">// Collection: [42, 67, 91]</span></div>
     </div>
   </div>
 
-</div><!-- /wrap -->
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 3: CHAINING
+══════════════════════════════════════════ -->
+<div class="sec" id="sec-chain">
+
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">Method Chaining — Collection এর সবচেয়ে বড় সুবিধা</h2>
+    <p style="color:var(--muted); font-size:13px;">একটার পর একটা operation chain করো — কোড পরিষ্কার থাকে</p>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="stripe col-stripe"></div>
+    <div class="card-title col-title">🔗 Collection Pipeline — Animated</div>
+
+    <div style="margin-bottom:14px">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-col" onclick="runPipeline()">▶ Run Pipeline</button>
+        <button class="btn btn-neutral" onclick="resetPipeline()">↺ Reset</button>
+      </div>
+    </div>
+
+    <div id="pipeline-viz" style="overflow-x:auto; padding-bottom:8px;">
+      <div style="display:flex; align-items:flex-start; gap:0; min-width:600px;">
+        <div class="pipe-stage">
+          <div class="pipe-name" style="color:var(--muted)">Input</div>
+          <div class="pipe-items" id="pipe-input">
+            <div class="pipe-item">Alice/22/F</div>
+            <div class="pipe-item">Bob/35/M</div>
+            <div class="pipe-item">Carol/28/F</div>
+            <div class="pipe-item">Dan/19/M</div>
+            <div class="pipe-item">Eva/31/F</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;padding-top:26px">
+          <div class="pipe-arrow" id="pa1" style="opacity:.3">›</div>
+        </div>
+        <div class="pipe-stage">
+          <div class="pipe-name" id="pn1" style="opacity:.3">filter(age≥25)</div>
+          <div class="pipe-items" id="pipe-step1">
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;padding-top:26px">
+          <div class="pipe-arrow" id="pa2" style="opacity:.3">›</div>
+        </div>
+        <div class="pipe-stage">
+          <div class="pipe-name" id="pn2" style="opacity:.3">map(name only)</div>
+          <div class="pipe-items" id="pipe-step2">
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;padding-top:26px">
+          <div class="pipe-arrow" id="pa3" style="opacity:.3">›</div>
+        </div>
+        <div class="pipe-stage">
+          <div class="pipe-name" id="pn3" style="opacity:.3">sortBy(name)</div>
+          <div class="pipe-items" id="pipe-step3">
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+            <div class="pipe-item" style="opacity:.3">?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-log" id="pipe-log" style="margin-top:14px">▷ "Run Pipeline" বাটন চাপো</div>
+    <hr>
+
+    <div class="two-col">
+      <div>
+        <div class="mem-label" style="color:var(--red); margin-bottom:8px">😓 Array দিয়ে (কঠিন, ugly)</div>
+        <div class="code"><span class="c-var">$users</span> = [...];
+
+<span class="c-cm">// Nested — পড়তে কষ্ট লাগে</span>
+<span class="c-var">$names</span> = <span class="c-fn">array_column</span>(
+  <span class="c-fn">usort</span>(
+    <span class="c-fn">array_filter</span>(
+      <span class="c-var">$users</span>,
+      <span class="c-kw">fn</span>(<span class="c-var">$u</span>) => <span class="c-var">$u</span>[<span class="c-str">'age'</span>] >= <span class="c-num">25</span>
+    ),
+    <span class="c-kw">fn</span>(<span class="c-var">$a</span>,<span class="c-var">$b</span>) => <span class="c-fn">strcmp</span>(<span class="c-var">$a</span>[<span class="c-str">'name'</span>],<span class="c-var">$b</span>[<span class="c-str">'name'</span>])
+  ),
+  <span class="c-str">'name'</span>
+);</div>
+      </div>
+      <div>
+        <div class="mem-label" style="color:var(--green); margin-bottom:8px">😍 Collection দিয়ে (সুন্দর, readable)</div>
+        <div class="code"><span class="c-var">$users</span> = <span class="c-fn">collect</span>([...]);
+
+<span class="c-cm">// Chained — পড়তে সহজ</span>
+<span class="c-var">$names</span> = <span class="c-var">$users</span>
+  -><span class="c-fn">filter</span>(<span class="c-kw">fn</span>(<span class="c-var">$u</span>) => <span class="c-var">$u</span>[<span class="c-str">'age'</span>] >= <span class="c-num">25</span>)
+  -><span class="c-fn">sortBy</span>(<span class="c-str">'name'</span>)
+  -><span class="c-fn">pluck</span>(<span class="c-str">'name'</span>)
+  -><span class="c-fn">values</span>();</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 4: REAL EXAMPLES
+══════════════════════════════════════════ -->
+<div class="sec" id="sec-real">
+
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">Real Laravel Examples</h2>
+    <p style="color:var(--muted); font-size:13px;">Actual code যা তুমি project এ ব্যবহার করবে</p>
+  </div>
+
+  <div class="scenarios">
+    <div class="scenario s-arr">
+      <div class="s-icon">⚙️</div>
+      <div class="s-title">Config / Settings Store</div>
+      <div class="s-body">Simple key-value data — Array-ই best। কোনো method chain দরকার নেই।</div>
+      <div class="s-code"><span style="opacity:.5">// config/app.php</span>
+return [
+  'name' => 'MyApp',
+  'debug' => true,
+  'timezone' => 'Asia/Dhaka',
+];</div>
+    </div>
+    <div class="scenario s-col">
+      <div class="s-icon">🗄️</div>
+      <div class="s-title">Eloquent Query Results</div>
+      <div class="s-body">DB থেকে আসা data সবসময় Collection। Filter, sort, pluck — সব easy।</div>
+      <div class="s-code">User::where('active', true)->get()
+  ->sortBy('name')
+  ->pluck('email');</div>
+    </div>
+    <div class="scenario s-arr">
+      <div class="s-icon">🔁</div>
+      <div class="s-title">Simple Loop / Counter</div>
+      <div class="s-body">সংখ্যা গোনা, simple iteration — Array দিয়ে করো, faster।</div>
+      <div class="s-code">$scores = [85, 92, 78, 96, 88];
+$total = array_sum($scores);
+$avg = $total / count($scores);</div>
+    </div>
+    <div class="scenario s-col">
+      <div class="s-icon">📊</div>
+      <div class="s-title">API Response Formatting</div>
+      <div class="s-body">Data transform করে JSON পাঠাতে — Collection perfect।</div>
+      <div class="s-code">$orders->map(fn($o) => [
+  'id'     => $o->id,
+  'total'  => $o->total,
+  'status' => $o->status,
+])->toArray();</div>
+    </div>
+    <div class="scenario s-arr">
+      <div class="s-icon">🌐</div>
+      <div class="s-title">Route / Middleware List</div>
+      <div class="s-body">Static string list — plain array যথেষ্ট।</div>
+      <div class="s-code">$middleware = [
+  'auth',
+  'throttle:60,1',
+  'verified',
+];</div>
+    </div>
+    <div class="scenario s-col">
+      <div class="s-icon">📦</div>
+      <div class="s-title">Cart / Order Processing</div>
+      <div class="s-body">Filter, sum, group — Collection এ অনেক সহজ।</div>
+      <div class="s-code">$cart->filter(fn($i) => $i->active)
+  ->groupBy('category')
+  ->map(fn($g) => $g->sum('price'));</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px; border-color:rgba(250,204,21,.3); background:rgba(250,204,21,.03)">
+    <div class="card-title" style="color:var(--yellow); font-family:var(--mono); font-size:11px; letter-spacing:3px">🔄 CONVERT — যেকোনো সময় বদলাও</div>
+    <div class="two-col">
+      <div>
+        <div class="mem-label" style="margin-bottom:8px">Array → Collection</div>
+        <div class="code"><span class="c-var">$arr</span>  = [<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">3</span>];
+<span class="c-var">$col</span>  = <span class="c-fn">collect</span>(<span class="c-var">$arr</span>);
+<span class="c-cm">// এখন সব methods available!</span></div>
+      </div>
+      <div>
+        <div class="mem-label" style="margin-bottom:8px">Collection → Array</div>
+        <div class="code"><span class="c-var">$col</span>  = <span class="c-fn">collect</span>([<span class="c-num">1</span>, <span class="c-num">2</span>, <span class="c-num">3</span>]);
+<span class="c-var">$arr</span>  = <span class="c-var">$col</span>-><span class="c-fn">toArray</span>();
+<span class="c-cm">// Plain PHP array</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 5: COMPARE
+══════════════════════════════════════════ -->
+<div class="sec" id="sec-compare">
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">Head-to-Head Comparison</h2>
+    <p style="color:var(--muted); font-size:13px;">সব পার্থক্য এক জায়গায়</p>
+  </div>
+  <div class="card">
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th style="color:var(--muted)">Feature</th>
+          <th>📦 Array</th>
+          <th>🗂️ Collection</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Type</td><td><span class="badge b-arr">Primitive</span></td><td><span class="badge b-col">Object / Class</span></td></tr>
+        <tr><td>Memory (4 items)</td><td><span class="badge b-yes">~32 bytes</span></td><td><span class="badge b-med">~88 bytes (2.75×)</span></td></tr>
+        <tr><td>Speed (raw ops)</td><td><span class="badge b-yes">✓ দ্রুত</span></td><td><span class="badge b-med">~ একটু ধীর</span></td></tr>
+        <tr><td>Method Chaining</td><td><span class="badge b-no">✗ নেই</span></td><td><span class="badge b-yes">✓ আছে</span></td></tr>
+        <tr><td>Readable Code</td><td><span class="badge b-med">~ মাঝারি</span></td><td><span class="badge b-yes">✓ অনেক সুন্দর</span></td></tr>
+        <tr><td>Eloquent Output</td><td><span class="badge b-no">✗ নয়</span></td><td><span class="badge b-yes">✓ Auto returned</span></td></tr>
+        <tr><td>Lazy Evaluation</td><td><span class="badge b-no">✗ নেই</span></td><td><span class="badge b-yes">✓ LazyCollection</span></td></tr>
+        <tr><td>Custom Macros</td><td><span class="badge b-no">✗ নেই</span></td><td><span class="badge b-yes">✓ আছে</span></td></tr>
+        <tr><td>toJson()</td><td><span class="badge b-med">json_encode()</span></td><td><span class="badge b-yes">✓ Built-in</span></td></tr>
+        <tr><td>Framework needed</td><td><span class="badge b-yes">✓ Pure PHP</span></td><td><span class="badge b-med">Laravel / tightenco</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px">
+    <div style="padding:20px; border-radius:14px; border:1.5px solid rgba(56,189,248,.3); background:rgba(56,189,248,.05)">
+      <div style="font-family:var(--mono); font-size:10px; color:var(--arr); letter-spacing:2px; margin-bottom:10px">📦 ARRAY — BEST FOR</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.8">✓ Config, settings<br>✓ Simple loops<br>✓ Small, fast scripts<br>✓ Laravel ছাড়া PHP</div>
+    </div>
+    <div style="padding:20px; border-radius:14px; border:1.5px solid rgba(251,146,60,.3); background:rgba(251,146,60,.05)">
+      <div style="font-family:var(--mono); font-size:10px; color:var(--col); letter-spacing:2px; margin-bottom:10px">🗂️ COLLECTION — BEST FOR</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.8">✓ Eloquent results<br>✓ Complex filtering/sorting<br>✓ API responses<br>✓ Readable, maintainable code</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     SECTION 6: PLAYGROUND
+══════════════════════════════════════════ -->
+<div class="sec" id="sec-play">
+  <div style="text-align:center; margin-bottom:24px;">
+    <h2 style="font-size:1.4rem; font-weight:700; margin-bottom:6px;">🎮 Interactive Playground</h2>
+    <p style="color:var(--muted); font-size:13px;">নিজে চেষ্টা করো — numbers দাও, operation বেছে নাও</p>
+  </div>
+  <div class="card">
+    <div class="pg-row">
+      <div>
+        <div class="pg-label">Numbers (comma separated)</div>
+        <input class="pg-input" id="pg-nums" value="15, 42, 8, 67, 23, 91, 5, 55">
+      </div>
+      <div>
+        <div class="pg-label">Operation</div>
+        <select class="op-select pg-input" id="pg-op">
+          <option value="filter">Filter — শুধু 30 এর বড়</option>
+          <option value="map">Map — প্রতিটা × 2</option>
+          <option value="sort">Sort — ছোট থেকে বড়</option>
+          <option value="sum">Sum — সব যোগ</option>
+          <option value="first">First — প্রথম element</option>
+          <option value="last">Last — শেষ element</option>
+          <option value="reverse">Reverse — উলটো করো</option>
+          <option value="unique">Unique — duplicate সরাও</option>
+        </select>
+      </div>
+      <div style="flex:0; min-width:auto">
+        <div class="pg-label">&nbsp;</div>
+        <button class="btn btn-arr" onclick="runPG()" style="white-space:nowrap">▶ Run</button>
+      </div>
+    </div>
+    <div class="result-grid" id="pg-results">
+      <div class="result-box r-arr">
+        <div class="result-label">📦 Array Result</div>
+        <div class="result-code" id="pg-arr-code">Run করো...</div>
+        <div class="result-items" id="pg-arr-items"></div>
+      </div>
+      <div class="result-box r-col">
+        <div class="result-label">🗂️ Collection Result</div>
+        <div class="result-code" id="pg-col-code">Run করো...</div>
+        <div class="result-items" id="pg-col-items"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
 
 <script>
-// ---- Tab switching ----
-function showSection(id) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('sec-' + id).classList.add('active');
-  event.target.classList.add('active');
+// ─── NAVIGATION ───
+function show(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('on'));
+  document.getElementById('sec-' + id).classList.add('on');
+  event.currentTarget.classList.add('on');
+  if (id === 'ops') initFilter();
+  if (id === 'memory') initRamGrid();
 }
 
-// ---- Build basics visuals ----
-const arrData = [42, 17, 88, 5, 63];
-const colData = [{key:'name',val:'Rahim'},{key:'age',val:25},{key:'city',val:'Dhaka'},{key:'score',val:90}];
-
-function buildBasics() {
-  // Array memory cells
-  const arrMem = document.getElementById('arr-memory');
-  const arrAddr = document.getElementById('arr-addr');
-  arrData.forEach((v, i) => {
-    arrMem.innerHTML += `<div class="mem-cell arr-cell"><span class="val">${v}</span><span class="idx">[${i}]</span></div>`;
-    arrAddr.innerHTML += `<div class="addr-box">0x${(100 + i*4).toString(16).toUpperCase()}</div>`;
-  });
-
-  // Collection nodes
-  const colNodes = document.getElementById('col-nodes');
-  colData.forEach((item, i) => {
-    colNodes.innerHTML += `
-      <div class="node">
-        <div>
-          <div class="node-box">${item.val}</div>
-          <span class="node-key">${item.key}</span>
-        </div>
-        ${i < colData.length-1 ? '<span class="arrow-sym">→</span>' : ''}
-      </div>`;
-  });
-}
-
-// ---- Build operations visuals ----
-function makeCell(val, idx, type, label) {
-  return `<div class="mem-cell ${type}-cell flash" title="${label || ''}">
-    <span class="val">${val}</span>
-    <span class="idx">${idx}</span>
+// ─── HELPERS ───
+function makeBox(val, idx, type, extra='') {
+  return `<div class="box ${type}-box pop ${extra}" style="animation-delay:${idx*0.12}s">
+    <span class="bval">${val}</span>
+    <span class="bidx">[${idx}]</span>
   </div>`;
 }
-
-function buildOperations() {
-  const pushData = [10, 20, 30];
-  const pushed = [...pushData, 40];
-
-  // arr push
-  let h = '';
-  pushed.forEach((v, i) => {
-    h += makeCell(v, `[${i}]`, 'arr', i===3?'NEW!':'');
-  });
-  document.getElementById('arr-push-vis').innerHTML = h;
-
-  // arr access
-  document.getElementById('arr-access-vis').innerHTML = pushData.map((v,i)=>
-    makeCell(v, `[${i}]`, 'arr', i===2?'← accessed':'')
-      .replace('arr-cell"', `arr-cell" style="${i===2?'border-color:var(--green);background:rgba(0,255,157,0.15)':''}"`)
-  ).join('');
-
-  // arr loop
-  document.getElementById('arr-loop-vis').innerHTML = pushData.map((v,i)=>
-    `<div class="mem-cell arr-cell flash" style="animation-delay:${i*0.15}s"><span class="val">${v}</span><span class="idx">k:${i}</span></div>`
-  ).join('<span style="color:var(--muted);align-self:center">→</span>');
-
-  // col push
-  let ch = '';
-  pushed.forEach((v, i) => {
-    ch += makeCell(v, `[${i}]`, 'col', i===3?'NEW!':'');
-    if(i===3) ch = ch.replace('col-cell"', 'col-cell" style="border-color:var(--green);background:rgba(0,255,157,0.15)"');
-  });
-  document.getElementById('col-push-vis').innerHTML = ch;
-
-  // col filter+map
-  const filtered = pushData.filter(v=>v>15).map(v=>v*2);
-  document.getElementById('col-filter-vis').innerHTML =
-    filtered.map((v,i)=>makeCell(v,`[${i}]`,'col')).join('');
-
-  // col loop
-  document.getElementById('col-loop-vis').innerHTML = pushData.map((v,i)=>
-    `<div class="mem-cell col-cell flash" style="animation-delay:${i*0.15}s"><span class="val">${v}</span><span class="idx">k:${i}</span></div>`
-  ).join('<span style="color:var(--muted);align-self:center">↪</span>');
+function makeColBox(val, idx, extra='') {
+  return `<div class="node pop ${extra}" style="animation-delay:${idx*0.12}s">
+    ${val}<small>[${idx}]</small>
+  </div>${idx < 10 ? '<div class="chain-arrow">›</div>' : ''}`;
 }
 
-// ---- Playground ----
-function runPlayground(mode) {
-  const raw = document.getElementById('pg-input').value;
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ─── RAM GRID ───
+const RAM_SIZE = 24;
+let ramState = []; // 0=free, 1=arr, 2=col-meta, 3=col-data
+
+function initRamGrid() {
+  ramState = Array(RAM_SIZE).fill(0);
+  renderRamGrid();
+  document.getElementById('arr-fill').style.width = '0%';
+  document.getElementById('col-fill').style.width = '0%';
+  document.getElementById('arr-bytes').textContent = '0';
+  document.getElementById('col-bytes').textContent = '0';
+  document.getElementById('alloc-log').textContent = '▷ "Animate Allocation" বাটন চাপো — দেখো RAM তে কী হয়';
+  ['sd1','sd2','sd3'].forEach(id => {
+    document.getElementById(id).className = 'step-dot';
+  });
+  ['sl1','sl2','sl3'].forEach(id => {
+    document.getElementById(id).style.opacity = '.4';
+  });
+}
+
+function renderRamGrid() {
+  const grid = document.getElementById('ram-grid');
+  const EMOJIS = ['🍎','🍌','🍇','🍓'];
+  const COL_EMOJIS = ['🍎','🍌','🍇','🍓'];
+  let arrIdx = 0, colDataIdx = 0;
+  grid.innerHTML = ramState.map((type, i) => {
+    const addr = `0x${(i * 8).toString(16).toUpperCase().padStart(3,'0')}`;
+    if (type === 1) {
+      const e = EMOJIS[arrIdx] || '?'; arrIdx++;
+      return `<div class="ram-cell used-arr"><div class="rc-val">${e}</div><div class="rc-addr">${addr}</div></div>`;
+    } else if (type === 2) {
+      const labels = ['cls','ref','ptr','mtd','sz','cap','ht','fl'];
+      return `<div class="ram-cell used-meta"><div class="rc-val" style="font-size:8px">${labels[Math.min(i-4,7)]||'·'}</div><div class="rc-addr">${addr}</div></div>`;
+    } else if (type === 3) {
+      const e = COL_EMOJIS[colDataIdx] || '?'; colDataIdx++;
+      return `<div class="ram-cell used-col"><div class="rc-val">${e}</div><div class="rc-addr">${addr}</div></div>`;
+    } else {
+      return `<div class="ram-cell"><div class="rc-val" style="font-size:9px;opacity:.3">·</div><div class="rc-addr">${addr}</div></div>`;
+    }
+  }).join('');
+}
+
+let allocRunning = false;
+async function startAllocDemo() {
+  if (allocRunning) return;
+  allocRunning = true;
+  resetAllocDemo();
+  await sleep(400);
+
+  // Step 1: Array allocation
+  document.getElementById('sd1').className = 'step-dot active';
+  document.getElementById('sl1').style.opacity = '1';
+  document.getElementById('alloc-log').textContent = '⚙️ Step 1: $arr = [🍎,🍌,🍇,🍓] — RAM এ 4টি slot নিচ্ছে...';
+  
+  for (let i = 0; i < 4; i++) {
+    await sleep(600);
+    ramState[i] = 1;
+    renderRamGrid();
+    // pulse
+    const cells = document.getElementById('ram-grid').children;
+    if (cells[i]) {
+      cells[i].classList.add('highlight-pulse');
+      setTimeout(() => cells[i].classList.remove('highlight-pulse'), 800);
+    }
+    // update bar
+    const arrBytes = (i+1) * 8;
+    document.getElementById('arr-bytes').textContent = arrBytes;
+    document.getElementById('arr-fill').style.width = `${((i+1)/4)*100}%`;
+  }
+  await sleep(400);
+  document.getElementById('sd1').className = 'step-dot done';
+  document.getElementById('alloc-log').textContent = '✅ Array allocated: 4 × 8 bytes = 32 bytes — পাশাপাশি, একটানা!';
+
+  await sleep(900);
+
+  // Step 2: Collection metadata
+  document.getElementById('sd2').className = 'step-dot active';
+  document.getElementById('sl2').style.opacity = '1';
+  document.getElementById('alloc-log').textContent = '⚙️ Step 2: collect($arr) — Object header তৈরি হচ্ছে (~56 bytes metadata)...';
+
+  for (let i = 4; i < 11; i++) {
+    await sleep(450);
+    ramState[i] = 2;
+    renderRamGrid();
+    const cells = document.getElementById('ram-grid').children;
+    if (cells[i]) {
+      cells[i].classList.add('highlight-pulse-col');
+      setTimeout(() => cells[i].classList.remove('highlight-pulse-col'), 800);
+    }
+  }
+  await sleep(400);
+  document.getElementById('alloc-log').textContent = '⚙️ এখন Collection এর ভেতরে Array data copy হচ্ছে...';
+
+  // Step 3: Collection data
+  for (let i = 11; i < 15; i++) {
+    await sleep(600);
+    ramState[i] = 3;
+    renderRamGrid();
+    const cells = document.getElementById('ram-grid').children;
+    if (cells[i]) {
+      cells[i].classList.add('highlight-pulse-col');
+      setTimeout(() => cells[i].classList.remove('highlight-pulse-col'), 800);
+    }
+    // update col bar
+    const colBytes = 56 + (i-10) * 8;
+    document.getElementById('col-bytes').textContent = colBytes;
+    document.getElementById('col-fill').style.width = `${(colBytes/100)*100}%`;
+  }
+  document.getElementById('col-bytes').textContent = 88;
+  document.getElementById('col-fill').style.width = '100%';
+
+  document.getElementById('sd2').className = 'step-dot done';
+  await sleep(400);
+
+  // Step 3: Compare
+  document.getElementById('sd3').className = 'step-dot active';
+  document.getElementById('sl3').style.opacity = '1';
+  document.getElementById('alloc-log').textContent = '📊 তুলনা: Array = 32B | Collection = 88B (2.75× বেশি) — কিন্তু পায় 100+ methods!';
+  await sleep(600);
+  document.getElementById('sd3').className = 'step-dot done';
+
+  allocRunning = false;
+}
+
+function resetAllocDemo() {
+  allocRunning = false;
+  initRamGrid();
+}
+
+// ─── INDEX ACCESS ANIMATION ───
+async function animateAccess(targetIdx, type) {
+  if (type === 'arr') {
+    const cells = document.querySelectorAll('.access-cell');
+    // reset
+    cells.forEach(c => {
+      c.style.background = 'var(--arr-dim)';
+      c.style.boxShadow = '';
+      c.style.transform = '';
+    });
+    document.getElementById('access-arr-log').textContent = '🔢 Formula: base + (index × size) = 0x100 + (2 × 8) = 0x110';
+    await sleep(700);
+    // highlight target
+    cells.forEach((c, i) => {
+      if (parseInt(c.dataset.idx) === targetIdx) {
+        c.style.background = 'rgba(56,189,248,.35)';
+        c.style.boxShadow = '0 0 20px rgba(56,189,248,.5)';
+        c.style.transform = 'scale(1.08)';
+      }
+    });
+    await sleep(500);
+    document.getElementById('access-arr-log').textContent = '✅ index=2 → address=0x110 → পাওয়া গেল 🍇 — একটাই step, O(1)!';
+  } else {
+    // collection
+    document.getElementById('access-col-log').textContent = '⚙️ Step 1: Collection Object খুলছি...';
+    const objBox = document.getElementById('col-obj-box');
+    const ptrArrow = document.getElementById('col-ptr-arrow');
+    const arrBox = document.getElementById('col-arr-box');
+    const cells = document.querySelectorAll('.access-cell-col');
+
+    // reset
+    cells.forEach(c => { c.style.background = 'var(--col-dim)'; c.style.boxShadow = ''; c.style.transform = ''; });
+    objBox.style.boxShadow = '';
+    arrBox.style.opacity = '.4';
+    ptrArrow.style.opacity = '.3';
+
+    // step 1: highlight object
+    objBox.style.boxShadow = '0 0 14px rgba(192,132,252,.6)';
+    await sleep(800);
+
+    // step 2: follow pointer
+    document.getElementById('access-col-log').textContent = '⚙️ Step 2: items pointer follow করছি...';
+    ptrArrow.style.opacity = '1';
+    ptrArrow.style.color = 'var(--col)';
+    arrBox.style.opacity = '1';
+    arrBox.style.boxShadow = '0 0 14px rgba(251,146,60,.5)';
+    await sleep(800);
+
+    // step 3: access in array
+    document.getElementById('access-col-log').textContent = '⚙️ Step 3: ভেতরের array তে index=2 খুঁজছি...';
+    cells.forEach((c, i) => {
+      if (parseInt(c.dataset.idx) === targetIdx) {
+        c.style.background = 'rgba(251,146,60,.35)';
+        c.style.boxShadow = '0 0 20px rgba(251,146,60,.5)';
+        c.style.transform = 'scale(1.08)';
+      }
+    });
+    await sleep(600);
+    document.getElementById('access-col-log').textContent = '✅ Object → pointer → array[2] → 🍇 — ৩টি step, তবু O(1)!';
+  }
+}
+
+function resetAccess() {
+  const cells = document.querySelectorAll('.access-cell');
+  cells.forEach(c => { c.style.background = 'var(--arr-dim)'; c.style.boxShadow = ''; c.style.transform = ''; });
+  const cellsCol = document.querySelectorAll('.access-cell-col');
+  cellsCol.forEach(c => { c.style.background = 'var(--col-dim)'; c.style.boxShadow = ''; c.style.transform = ''; });
+  document.getElementById('col-obj-box').style.boxShadow = '';
+  document.getElementById('col-arr-box').style.opacity = '.4';
+  document.getElementById('col-arr-box').style.boxShadow = '';
+  document.getElementById('col-ptr-arrow').style.opacity = '.3';
+  document.getElementById('col-ptr-arrow').style.color = 'var(--muted)';
+  document.getElementById('access-arr-log').textContent = '▷ "Array[2] খোঁজো" বাটন চাপো';
+  document.getElementById('access-col-log').textContent = '▷ "Collection->get(2) খোঁজো" বাটন চাপো';
+}
+
+// ─── PUSH SIMULATION ───
+let pushState = [10, 25, 37];
+let colPushState = [10, 25, 37];
+
+function renderPushArr() {
+  document.getElementById('push-arr-stage').innerHTML =
+    pushState.map((v,i) => makeBox(v, i, 'arr')).join('');
+}
+function renderPushCol() {
+  document.getElementById('push-col-stage').innerHTML =
+    colPushState.map((v,i) => makeColBox(v, i)).join('');
+}
+function resetPush() {
+  pushState = [10, 25, 37];
+  renderPushArr();
+  document.getElementById('push-arr-log').textContent = '▷ Button চাপো array তে 99 push হবে';
+}
+function resetColPush() {
+  colPushState = [10, 25, 37];
+  renderPushCol();
+  document.getElementById('push-col-log').textContent = '▷ Button চাপো collection তে 99 push হবে';
+}
+function stepPush() {
+  pushState.push(99);
+  renderPushArr();
+  const last = document.getElementById('push-arr-stage').lastChild;
+  if (last) last.classList.add('green-hl');
+  document.getElementById('push-arr-log').textContent =
+    `✅ $arr[] = 99 → [${pushState.join(', ')}] — মোট ${pushState.length} টি element`;
+}
+function stepColPush() {
+  colPushState.push(99);
+  renderPushCol();
+  // highlight last node
+  const nodes = document.getElementById('push-col-stage').querySelectorAll('.node');
+  const lastNode = nodes[nodes.length - 1];
+  if (lastNode) {
+    lastNode.style.background = 'rgba(74,222,128,.15)';
+    lastNode.style.borderColor = 'rgba(74,222,128,.5)';
+    lastNode.style.color = 'var(--green)';
+  }
+  document.getElementById('push-col-log').textContent =
+    `✅ $col->push(99) → [${colPushState.join(', ')}] — মোট ${colPushState.length} টি item`;
+}
+
+// ─── FILTER SIMULATION ───
+const filterNums = [15, 42, 8, 67, 23, 91];
+let filterArrStep = 0, filterColStep = 0;
+
+function initFilter() {
+  filterArrStep = 0; filterColStep = 0;
+  document.getElementById('filter-arr-stage').innerHTML = filterNums.map((v,i) => makeBox(v, i, 'arr')).join('');
+  document.getElementById('filter-arr-log').textContent = '▷ Filter শুরু করতে Next Step চাপো';
+  document.getElementById('filter-col-stage').innerHTML = filterNums.map((v,i) => makeColBox(v,i)).join('');
+  document.getElementById('filter-col-log').textContent = '▷ Filter শুরু করতে Next Step চাপো';
+}
+
+function stepArrFilter() {
+  const stage = document.getElementById('filter-arr-stage');
+  const boxes = stage.querySelectorAll('.box');
+  if (filterArrStep < filterNums.length) {
+    const v = filterNums[filterArrStep];
+    boxes[filterArrStep].classList.add(v > 30 ? 'green-hl' : 'red-hl');
+    document.getElementById('filter-arr-log').textContent =
+      `🔍 ${v} > 30 ? ${v>30 ? '✅ রাখো' : '❌ বাদ দাও'}`;
+    filterArrStep++;
+  } else {
+    const kept = filterNums.filter(v=>v>30);
+    document.getElementById('filter-arr-log').textContent =
+      `✅ Done! Result: [${kept.join(', ')}]`;
+  }
+}
+function stepColFilter() {
+  const stage = document.getElementById('filter-col-stage');
+  const nodes = stage.querySelectorAll('.node');
+  if (filterColStep < filterNums.length) {
+    const v = filterNums[filterColStep];
+    if (nodes[filterColStep]) {
+      nodes[filterColStep].style.background = v > 30 ? 'rgba(74,222,128,.15)' : 'rgba(248,113,113,.1)';
+      nodes[filterColStep].style.borderColor = v > 30 ? 'rgba(74,222,128,.5)' : 'rgba(248,113,113,.4)';
+      nodes[filterColStep].style.color = v > 30 ? 'var(--green)' : 'var(--red)';
+    }
+    document.getElementById('filter-col-log').textContent =
+      `🔍 ${v} > 30 ? ${v>30 ? '✅ Collection এ রাখো' : '❌ Collection থেকে বাদ দাও'}`;
+    filterColStep++;
+  } else {
+    const kept = filterNums.filter(v=>v>30);
+    document.getElementById('filter-col-log').textContent =
+      `✅ Done! ->filter() result: [${kept.join(', ')}]`;
+  }
+}
+
+// ─── PIPELINE ───
+let pipeRunning = false;
+function resetPipeline() {
+  pipeRunning = false;
+  ['pa1','pa2','pa3','pn1','pn2','pn3'].forEach(id => document.getElementById(id).style.opacity = '.3');
+  ['pipe-step1','pipe-step2','pipe-step3'].forEach(id => {
+    document.getElementById(id).innerHTML = `<div class="pipe-item" style="opacity:.3">?</div>`.repeat(3);
+  });
+  document.getElementById('pipe-log').textContent = '▷ "Run Pipeline" বাটন চাপো';
+}
+
+async function runPipeline() {
+  if (pipeRunning) return;
+  pipeRunning = true;
+  resetPipeline();
+  await sleep(400);
+
+  // Step 1
+  document.getElementById('pa1').style.opacity = '1';
+  document.getElementById('pn1').style.opacity = '1';
+  document.getElementById('pipe-log').textContent = '⚙️ Step 1: filter(age >= 25) চলছে...';
+  await sleep(900);
+  const step1Data = [{n:'Bob',a:35},{n:'Carol',a:28},{n:'Eva',a:31}];
+  document.getElementById('pipe-step1').innerHTML = step1Data.map(u =>
+    `<div class="pipe-item pop">${u.n}/${u.a}</div>`).join('');
+  document.getElementById('pipe-log').textContent = '✅ filter: Alice(22) ও Dan(19) বাদ — 3 জন বাকি';
+  await sleep(1200);
+
+  // Step 2
+  document.getElementById('pa2').style.opacity = '1';
+  document.getElementById('pn2').style.opacity = '1';
+  document.getElementById('pipe-log').textContent = '⚙️ Step 2: map(name only) চলছে...';
+  await sleep(900);
+  document.getElementById('pipe-step2').innerHTML = step1Data.map(u =>
+    `<div class="pipe-item transformed pop">${u.n}</div>`).join('');
+  document.getElementById('pipe-log').textContent = '✅ map: শুধু নাম নেওয়া হলো';
+  await sleep(1200);
+
+  // Step 3
+  document.getElementById('pa3').style.opacity = '1';
+  document.getElementById('pn3').style.opacity = '1';
+  document.getElementById('pipe-log').textContent = '⚙️ Step 3: sortBy(name) চলছে...';
+  await sleep(900);
+  const sorted = ['Bob','Carol','Eva'].sort();
+  document.getElementById('pipe-step3').innerHTML = sorted.map(n =>
+    `<div class="pipe-item transformed pop">${n}</div>`).join('');
+  document.getElementById('pipe-log').textContent =
+    `✅ Pipeline সম্পন্ন! Result: [${sorted.join(', ')}]`;
+  pipeRunning = false;
+}
+
+// ─── PLAYGROUND ───
+function runPG() {
+  const raw = document.getElementById('pg-nums').value;
   const op = document.getElementById('pg-op').value;
   const nums = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
-
-  let arrResult, colResult, arrCode, colCode;
-
+  let result, arrCode, colCode;
   switch(op) {
-    case 'filter-gt10':
-      arrResult = nums.filter(n => n > 10);
-      colResult = [...arrResult];
-      arrCode = `$arr = [${nums.join(', ')}];\n$result = array_filter($arr, fn($v) => $v > 10);\n// Result: [${arrResult.join(', ')}]`;
-      colCode = `$col = collect([${nums.join(', ')}]);\n$result = $col->filter(fn($v) => $v > 10);\n// Result: [${colResult.join(', ')}]`;
-      break;
-    case 'map-double':
-      arrResult = nums.map(n => n * 2);
-      colResult = [...arrResult];
-      arrCode = `$result = array_map(fn($v) => $v * 2, $arr);\n// Result: [${arrResult.join(', ')}]`;
-      colCode = `$result = $col->map(fn($v) => $v * 2);\n// Result: [${colResult.join(', ')}]`;
-      break;
-    case 'sort-asc':
-      arrResult = [...nums].sort((a,b) => a-b);
-      colResult = [...arrResult];
-      arrCode = `$result = $arr;\nsort($result);\n// Result: [${arrResult.join(', ')}]`;
-      colCode = `$result = $col->sort()->values();\n// Result: [${colResult.join(', ')}]`;
-      break;
-    case 'first':
-      arrResult = [nums[0]];
-      colResult = [nums[0]];
-      arrCode = `$result = $arr[0]; // ${nums[0]}\n// Or: reset($arr);`;
-      colCode = `$result = $col->first();\n// Result: ${nums[0]}`;
-      break;
-    case 'sum':
-      arrResult = [nums.reduce((a,b)=>a+b,0)];
-      colResult = [...arrResult];
-      arrCode = `$result = array_sum($arr);\n// Result: ${arrResult[0]}`;
-      colCode = `$result = $col->sum();\n// Result: ${colResult[0]}`;
-      break;
-    case 'reverse':
-      arrResult = [...nums].reverse();
-      colResult = [...arrResult];
-      arrCode = `$result = array_reverse($arr);\n// Result: [${arrResult.join(', ')}]`;
-      colCode = `$result = $col->reverse()->values();\n// Result: [${colResult.join(', ')}]`;
-      break;
-    default:
-      arrResult = nums;
-      colResult = nums;
-      arrCode = `$arr = [${nums.join(', ')}];\n// Array with ${nums.length} elements`;
-      colCode = `$col = collect([${nums.join(', ')}]);\n// Collection with ${nums.length} items`;
+    case 'filter': result = nums.filter(n=>n>30); arrCode=`array_filter($arr, fn($v) => $v > 30)\n// → [${result.join(', ')}]`; colCode=`$col->filter(fn($v) => $v > 30)\n// → [${result.join(', ')}]`; break;
+    case 'map': result = nums.map(n=>n*2); arrCode=`array_map(fn($v) => $v * 2, $arr)\n// → [${result.join(', ')}]`; colCode=`$col->map(fn($v) => $v * 2)\n// → [${result.join(', ')}]`; break;
+    case 'sort': result=[...nums].sort((a,b)=>a-b); arrCode=`sort($arr)\n// → [${result.join(', ')}]`; colCode=`$col->sort()->values()\n// → [${result.join(', ')}]`; break;
+    case 'sum': result=[nums.reduce((a,b)=>a+b,0)]; arrCode=`array_sum($arr)\n// → ${result[0]}`; colCode=`$col->sum()\n// → ${result[0]}`; break;
+    case 'first': result=[nums[0]]; arrCode=`$arr[0]  or  reset($arr)\n// → ${result[0]}`; colCode=`$col->first()\n// → ${result[0]}`; break;
+    case 'last': result=[nums[nums.length-1]]; arrCode=`end($arr)\n// → ${result[0]}`; colCode=`$col->last()\n// → ${result[0]}`; break;
+    case 'reverse': result=[...nums].reverse(); arrCode=`array_reverse($arr)\n// → [${result.join(', ')}]`; colCode=`$col->reverse()->values()\n// → [${result.join(', ')}]`; break;
+    case 'unique': result=[...new Set(nums)]; arrCode=`array_unique($arr)\n// → [${result.join(', ')}]`; colCode=`$col->unique()->values()\n// → [${result.join(', ')}]`; break;
   }
-
-  document.getElementById('pg-code').textContent =
-    (mode === 'array' ? '// ARRAY\n' + arrCode : '// COLLECTION\n' + colCode);
-
-  const makeVis = (data, type) => data.map((v,i) =>
-    `<div class="mem-cell ${type}-cell flash" style="animation-delay:${i*0.08}s">
-      <span class="val">${v}</span>
-      <span class="idx">[${i}]</span>
-    </div>`
-  ).join('');
-
-  document.getElementById('pg-arr-out').innerHTML = makeVis(arrResult, 'arr');
-  document.getElementById('pg-col-out').innerHTML = makeVis(colResult, 'col');
+  document.getElementById('pg-arr-code').textContent = arrCode;
+  document.getElementById('pg-col-code').textContent = colCode;
+  document.getElementById('pg-arr-items').innerHTML = result.map((v,i) =>
+    `<div class="box arr-box pop" style="animation-delay:${i*0.09}s;width:50px;height:50px">
+      <span class="bval" style="font-size:14px">${v}</span></div>`).join('');
+  document.getElementById('pg-col-items').innerHTML = result.map((v,i) =>
+    `<div class="node pop" style="animation-delay:${i*0.09}s">${v}</div>
+      ${i<result.length-1?'<div class="chain-arrow">›</div>':''}`).join('');
 }
 
-// Init
-buildBasics();
-buildOperations();
+// ─── INIT ───
+initRamGrid();
+resetPush(); resetColPush();
+initFilter();
+renderPushArr(); renderPushCol();
 </script>
 </body>
 </html>
