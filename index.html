@@ -619,6 +619,26 @@ hr { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
         </div>
       </div>
 
+      <!-- Brief explanation of each header field -->
+      <div style="margin: 8px 0 10px; display:flex; flex-direction:column; gap:5px;">
+        <div style="display:flex; gap:8px; align-items:flex-start; font-family:var(--mono); font-size:10px; padding:6px 10px; background:rgba(192,132,252,.05); border-radius:7px; border-left:2px solid rgba(192,132,252,.3)">
+          <span style="color:var(--purple); flex-shrink:0">class pointer</span>
+          <span style="color:var(--muted)">— বলে "এটা কোন class এর object?" → PHP জানে এটা Collection, তাই তার methods (filter, map…) পাওয়া যায়। <span style="color:rgba(192,132,252,.7)">~8 bytes</span></span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start; font-family:var(--mono); font-size:10px; padding:6px 10px; background:rgba(192,132,252,.05); border-radius:7px; border-left:2px solid rgba(192,132,252,.3)">
+          <span style="color:var(--purple); flex-shrink:0">refcount</span>
+          <span style="color:var(--muted)">— কতগুলো variable এই object কে ধরে আছে তার হিসাব। count শূন্য হলে PHP memory free করে দেয়। <span style="color:rgba(192,132,252,.7)">~8 bytes</span></span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start; font-family:var(--mono); font-size:10px; padding:6px 10px; background:rgba(192,132,252,.05); border-radius:7px; border-left:2px solid rgba(192,132,252,.3)">
+          <span style="color:var(--purple); flex-shrink:0">items ptr →</span>
+          <span style="color:var(--muted)">— actual data কোথায় আছে তার address (pointer)। এর মাধ্যমে Collection তার ভেতরের array তে পৌঁছায়। <span style="color:rgba(192,132,252,.7)">~8 bytes</span></span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-start; font-family:var(--mono); font-size:10px; padding:6px 10px; background:rgba(192,132,252,.05); border-radius:7px; border-left:2px solid rgba(192,132,252,.3)">
+          <span style="color:var(--purple); flex-shrink:0">methods table →</span>
+          <span style="color:var(--muted)">— filter(), map(), sort() সহ সব method এর pointer table। এই table ছাড়া chaining কাজ করত না। <span style="color:rgba(192,132,252,.7)">~32 bytes</span></span>
+        </div>
+      </div>
+
       <!-- Arrow -->
       <div style="text-align:center; font-family:var(--mono); font-size:11px; color:var(--muted); margin:2px 0">↓ items pointer টি নিচে point করে</div>
 
@@ -1211,8 +1231,10 @@ function renderRamGrid() {
       const e = EMOJIS[arrIdx] || '?'; arrIdx++;
       return `<div class="ram-cell used-arr"><div class="rc-val">${e}</div><div class="rc-addr">${addr}</div></div>`;
     } else if (type === 2) {
-      const labels = ['cls','ref','ptr','mtd','sz','cap','ht','fl'];
-      return `<div class="ram-cell used-meta"><div class="rc-val" style="font-size:8px">${labels[Math.min(i-4,7)]||'·'}</div><div class="rc-addr">${addr}</div></div>`;
+      const labels = ['cls','ref','ptr','mtd','sz','cap','ht'];
+      const tips   = ['class pointer','refcount','items ptr','methods table','size','capacity','hashtable'];
+      const idx = Math.min(i-4, 6);
+      return `<div class="ram-cell used-meta" title="${tips[idx]||'meta'}"><div class="rc-val" style="font-size:8px">${labels[idx]||'·'}</div><div class="rc-addr">${addr}</div></div>`;
     } else if (type === 3) {
       const e = COL_EMOJIS[colDataIdx] || '?'; colDataIdx++;
       return `<div class="ram-cell used-col"><div class="rc-val">${e}</div><div class="rc-addr">${addr}</div></div>`;
@@ -1258,10 +1280,20 @@ async function startAllocDemo() {
   // Step 2: Collection metadata
   document.getElementById('sd2').className = 'step-dot active';
   document.getElementById('sl2').style.opacity = '1';
-  document.getElementById('alloc-log').textContent = '⚙️ Step 2: collect($arr) — Object header তৈরি হচ্ছে (~56 bytes metadata)...';
+  const metaMessages = [
+    '⚙️ [cls] class pointer — PHP জানে এটা Collection class, তাই filter/map পাওয়া যায়',
+    '⚙️ [ref] refcount — কতটি variable এই object ধরে আছে, শূন্য হলে memory free হয়',
+    '⚙️ [ptr] items pointer — ভেতরের array কোথায় আছে তার RAM address সংরক্ষণ',
+    '⚙️ [mtd] methods table pointer — filter, map, sort সব method এর ঠিকানা',
+    '⚙️ [sz] size field — এখন কতটি item আছে তার count',
+    '⚙️ [cap] capacity field — resize ছাড়া আর কত item ধরবে',
+    '⚙️ [ht] hashtable → — key-value lookup এর জন্য internal hash structure',
+  ];
+  document.getElementById('alloc-log').textContent = '⚙️ Step 2: collect($arr) — Object header তৈরি হচ্ছে (7টি metadata slot, ~56 bytes)...';
+  await sleep(700);
 
   for (let i = 4; i < 11; i++) {
-    await sleep(450);
+    await sleep(520);
     ramState[i] = 2;
     renderRamGrid();
     const cells = document.getElementById('ram-grid').children;
@@ -1269,9 +1301,10 @@ async function startAllocDemo() {
       cells[i].classList.add('highlight-pulse-col');
       setTimeout(() => cells[i].classList.remove('highlight-pulse-col'), 800);
     }
+    document.getElementById('alloc-log').textContent = metaMessages[i - 4] || '⚙️ metadata slot...';
   }
-  await sleep(400);
-  document.getElementById('alloc-log').textContent = '⚙️ এখন Collection এর ভেতরে Array data copy হচ্ছে...';
+  await sleep(500);
+  document.getElementById('alloc-log').textContent = '⚙️ Object header সম্পন্ন (56 bytes) — এখন actual Array data copy হচ্ছে...';
 
   // Step 3: Collection data
   for (let i = 11; i < 15; i++) {
@@ -1297,7 +1330,7 @@ async function startAllocDemo() {
   // Step 3: Compare
   document.getElementById('sd3').className = 'step-dot active';
   document.getElementById('sl3').style.opacity = '1';
-  document.getElementById('alloc-log').textContent = '📊 তুলনা: Array = 32B | Collection = 88B (2.75× বেশি) — কিন্তু পায় 100+ methods!';
+  document.getElementById('alloc-log').textContent = '📊 Array = 32B (শুধু data) | Collection = 56B metadata + 32B data = 88B — 2.75× বেশি memory, কিন্তু বিনিময়ে 100+ chainable methods!';
   await sleep(600);
   document.getElementById('sd3').className = 'step-dot done';
 
